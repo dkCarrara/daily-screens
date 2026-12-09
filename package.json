@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node server.mjs",
     "autostart": "node scripts/autostart.mjs",
-    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs test/after-call.test.mjs"
+    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs test/after-call.test.mjs test/demo.test.mjs",
+    "demo": "node scripts/build-demo.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.65.2"
@@ -19,5 +20,5 @@
   "engines": {
     "node": ">=20"
   },
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

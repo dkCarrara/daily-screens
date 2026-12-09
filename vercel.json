@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/build-demo.mjs",
+  "outputDirectory": "demo-site",
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ]
+}

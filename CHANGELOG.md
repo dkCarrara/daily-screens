@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- **Live demo.** `npm run demo` builds `demo-site/`: the real pages with a pretend server that runs in the browser, filled with made-up people (a week of screens, so the Calendar and Screen-a-lytics have something to show). Nothing is saved or sent anywhere except the visitor's own browser; "Reset demo" puts it back. `vercel.json` makes importing the repo into Vercel a one-click deploy.
+
 ## 0.3.0
 - **After each call, the feedback is waiting.** About 10 minutes after a call ends, the app fetches your transcript from your note-taker and drafts your feedback for you to review. It never touches Ashby and sends nothing anywhere. You choose in setup whether it fetches and whether it also drafts (each draft uses a little of your Claude plan). Today and yesterday only, up to 6 tries 10 minutes apart, 3 screens per pass; says plainly if the transcript or a feedback prompt is missing.
 - The Write up tab says what's happening: "I'll look for it around 4:55 PM", "couldn't find it yet, trying again", or "DRAFTED FOR YOU".

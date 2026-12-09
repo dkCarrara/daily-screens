@@ -16,6 +16,12 @@ Everything stays on your laptop. There is no server to host, no account to creat
 
 ---
 
+## Try it without installing
+
+A **live demo** runs in your browser with made-up people. Click around the flipbook, the write-up, the fill (it only pretends), the calendar and the numbers. Nothing is saved or sent anywhere except in your own browser, and **Reset demo** puts it all back. *(Link goes here once it's deployed.)*
+
+To host your own copy of the demo, run `npm run demo`, then deploy the `demo-site/` folder to any static host. On Vercel, import this repository and it builds itself (see `vercel.json`).
+
 ## Quick start
 
 You need **[Node.js](https://nodejs.org) 20 or newer** (the free "LTS" download). Google Chrome is needed only for the Ashby part. [Claude Code](https://claude.com/claude-code) is needed only for drafting write-ups.
