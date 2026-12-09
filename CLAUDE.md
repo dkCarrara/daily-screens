@@ -120,6 +120,18 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
   download the new ZIP and copy their old `data/` folder into it.
 - Never click Submit in Ashby, never fill Overall Recommendation or scores, never overwrite a filled field.
 
+## Be a quiet visitor to Ashby (important)
+- The user's Ashby logins belong to their clients. Automated-looking traffic could get an account flagged, which could cost them
+  the client. **Treat every page load against a client's Ashby as expensive.**
+- **Never run loops, repeated reloads, stress tests, "try it 30 times", or polling against a client's Ashby.** Not to debug, not to
+  measure speed. If something seems flaky, reason about the code or use a fake page, and **ask the user** before touching their
+  real Ashby at all. If you must, do it once, one page at a time, with pauses.
+- Never open or close tabs in a Chrome window you didn't start. Robot Chrome is for this app only. Don't attach to the user's other
+  Chrome windows or other tools' browser profiles.
+- The app itself only touches Ashby when the user clicks (Get today's screens, Fill), reuses one tab, pauses 1.5 to 3.5 seconds between
+  pages, waits at least 45 seconds between pulls for a client, and reads at most 20 screens per pull. Keep it that way.
+- Don't claim it's undetectable. It's a real Chrome with the user's real login, at human pace, but nobody can promise it won't be noticed.
+
 ## Never
 - Don't touch files outside this folder (except installing Node if it was missing).
 - Don't put real candidate data in files that are committed to a shared repository. (`data/` is git-ignored for this reason.)
