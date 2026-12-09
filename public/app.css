@@ -102,3 +102,5 @@ nav a.navlink{display:inline-block;color:#c2bfb9;border-radius:6px;padding:13px 
 .doc p{margin:6px 0}.doc .pos{color:#2f5a3d;padding-left:12px;border-left:3px solid #2F7D54}.doc .neg{color:#8a4a14;padding-left:12px;border-left:3px solid #d9822b}
 .doc .sig{padding-left:12px;border-left:3px solid #d8d2c6}.doc .sig-good{border-color:#2F7D54}.doc .sig-bad{border-color:#d9822b}.doc .sig b{margin-right:4px}
 .again{margin-top:14px;color:#6b645b}.again summary{cursor:pointer;font-size:14px}
+
+.doc-actions{display:inline-flex;gap:8px;align-items:center}.doc-bar-bottom{margin:12px 0 0}

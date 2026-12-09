@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+- Write up tab: Edit, Copy and Mark final now appear both above and below the feedback.
+
 ## 0.1.1
 - Write up tab: a clear "Screen complete" banner when the feedback is drafted (with a progress path and a little confetti the moment it's written), and the feedback shown as a readable document with color-coded notes instead of a text box. Edit, Copy and "Write it again" are one click away. Other states: "Bring in the conversation", "Ready to write them up", "Writing…".
 - The Carrara reminder and the auto-check line stay hidden while you're looking at sample data.
