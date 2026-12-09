@@ -14,9 +14,11 @@ const methodCards=c=>`<div class="methods"><div class="mhead">How feedback gets 
 </div>`;
 const bindMethods=c=>document.querySelectorAll('.mp').forEach(b=>b.onclick=async()=>{const t=methodPrompt(c,b.dataset.method);try{await navigator.clipboard.writeText(t);b.textContent='Copied ✓';}catch{alert(t);}});
 
+
+const recordPrompt=`Set up Carrara Ashby saving in Daily Screens for me. Read CLAUDE.md first (the Carrara Ashby section). Check whether my Claude account has the Ashby connector for Carrara's Ashby and set the connector name in the app, or have me paste an API key into the Carrara Ashby page myself (never into chat). Then turn the switch on, run Test connection, and do one preview of a save with me so I can see what goes in as a note. Never send anything I haven't confirmed.`;
 const NOTSTEP=['claudepath'];
 const atsPrompt=()=>`Add auto-fill support for ${S.client.ats} to Daily Screens, for my client ${S.client.name}. Read CLAUDE.md (the section on other applicant tracking systems) first. Open a feedback form in the Robot Chrome window, work out how its fields are built, and write an adapter that follows the same safety rules: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field. Test it on a throwaway form, not a real candidate, and show me before you finish.`;
-const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['done','All set']];
+const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['record','Keep your records'],['done','All set']];
 const S={i:0,me:{},client:null,job:null,script:null,format:null,screen:null,err:'',busy:false,win:null,pollTimer:null,sample:false};
 
 const crumb=()=>{
@@ -99,6 +101,13 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <div class="row"><div style="flex:1"><label>Current company</label><input type="text" id="ac"></div><div style="flex:1"><label>City</label><input type="text" id="ay"></div></div>
   <label>Résumé <small>paste the text</small></label><textarea id="ar"></textarea>${errBox()}
   <div class="actions"><button id="back">Back</button><button id="skipsc">Skip for now</button><button class="primary grow" id="next">Add this screen</button></div>`;},
+ record(){return `${crumb()}<h2>Keep your records in Carrara Ashby</h2><span class="mtag good" style="margin-left:0">Strongly recommended</span>
+  <p class="lead" style="margin-top:12px">Your write-ups would otherwise live only on this laptop. Carrara Ashby gives the team a record that outlasts any laptop, and anyone can find it later.</p>
+  <ul class="check"><li>Each write-up is saved as a <b>note</b> on the candidate in Carrara's Ashby. It is <b>not</b> a custom feedback form. That's how client forms work, and it's separate.</li><li>You <b>preview and confirm</b> every save. Nothing is sent automatically.</li><li><b>Candidates are added automatically</b> when you pull Today (or add a screen), with their LinkedIn, email and a résumé note. The <b>write-up</b> goes in after the call, once you confirm.</li></ul>
+  <div class="help"><b>What you need:</b> access to Carrara's Ashby, either through your Claude account's Ashby connector or an API key from a Carrara admin. Claude Code can walk you through it. You click Allow or paste the key yourself.</div>
+  <textarea id="recp" readonly style="min-height:110px">${esc(recordPrompt)}</textarea>
+  <div class="actions"><button id="back">Back</button><button id="copyrec">Copy this prompt</button><a class="button-link" href="/#tab=carrara" id="openrec">Open the Carrara Ashby page</a><button class="grow" id="next">I'll do it later</button></div>
+  <p class="muted" style="margin-top:10px">If you skip it now, the app keeps reminding you at the top of the page until it's on.</p>`;},
  done(){return `${crumb()}<h1>You're set up.</h1><p class="lead">Here's what's on this laptop now:</p>
   <ul class="check"><li>You: ${esc(S.me.recruiter||'—')}</li>${S.client?`<li>Client: ${esc(S.client.name)}</li>`:''}${S.job?`<li>Job: ${esc(S.job.role)}</li>`:''}${S.script?'<li>Interview script</li>':''}${S.format?'<li>Feedback form questions</li>':''}${S.screen?'<li>First screen: '+esc(S.screen)+'</li>':''}</ul>
   <div class="help ok"><b>Each day:</b> open Daily Screens, click a screen, read the flipbook, take the call. After it, open <b>Write up</b>. Fill in Ashby with one click, review it, and submit it yourself.</div>
@@ -130,6 +139,7 @@ function bind(){
  if(step==='script'){b('skipst',()=>after(6));next(async()=>{await api('/api/setup/script',{client:S.client.name,role:S.job.role,text:val('st')});S.script={text:val('st')};after(6);});}
  if(step==='format'){b('readform',async()=>{const btn=$('#readform'),msg=$('#rfmsg');btn.disabled=true;msg.textContent='Reading…';try{const r=await api('/api/setup/read-form',{client:S.client.name});$('#ft').value=r.titles.join('\n');msg.textContent='Found '+r.count+' questions. Check them below.';}catch(e){msg.textContent=e.message;}btn.disabled=false;});b('skipft',()=>after(7));next(async()=>{await api('/api/setup/prompt',{client:S.client.name,role:S.job.role,fields:val('ft'),rules:val('fr')});S.format={fields:val('ft'),rules:val('fr')};after(7);});}
  if(step==='screen'){b('skipsc',()=>after(8));next(async()=>{await api('/api/setup/candidate',{client:S.client.name,role:S.job.role,name:val('an'),time:val('at'),company:val('ac'),city:val('ay'),resume:val('ar')});S.screen=val('an');after(8);});}
+ if(step==='record'){b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(9));}
  if(step==='done'){
   b('addmore',()=>{S.client=S.client;go(2);});
   b('finish',()=>run(async()=>{if($('#clr')?.checked)await api('/api/setup/clear-sample',{});await api('/api/setup/finish',{});location.href='/';}));

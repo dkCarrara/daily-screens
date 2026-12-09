@@ -46,7 +46,14 @@ local apps, so explain plainly and do the work for them.
 ## Getting today's screens and transcripts working
 Two different things, with different needs. Explain them plainly and do the checking for the user.
 
-**1. "Get today's screens" (fills Today from a client's Ashby).** No connector needed.
+**1. "Get today's screens" (fills Today from a client's Ashby).** No connector and **no calendar needed.**
+- How it builds the flipbook's candidate profile: Robot Chrome opens the client's Ashby **Upcoming** page (`/home/upcoming`) and takes the
+  interviews under Today (and Tomorrow if asked). For each one it opens that interview's **briefing** page and its **résumé** page, copies the
+  visible text and links, and Claude (no connectors, text only) turns that into the candidate: name, role, time, experience, education,
+  skills. It never invents facts. LinkedIn, email and the Ashby profile link come from links on those pages. A screen with no résumé text is
+  marked "no résumé on file". The script is matched by client + role, and [name], [company] and [city] fill in per candidate.
+- So it sees whatever **that client's Ashby shows the signed-in user** under Upcoming. A calendar (including Reclaim-copied events on a
+  Carrara calendar) is not read. If a screen isn't in the client's Upcoming, add it by hand.
 - It needs the client's Ashby connected in Robot Chrome (Clients & jobs → the client → **Connect Ashby**, then they sign in) and the
   user's Claude Code signed in. That's all.
 - If it fails: check Robot Chrome is open and signed in (`GET /api/window/<client-key>`), and that Claude Code works (`claude -p "hi"`).
@@ -63,9 +70,18 @@ Two different things, with different needs. Explain them plainly and do the chec
 - Test it with the user on one real call: Write up tab → **Fetch transcript**. If it can't find the meeting, say what it searched for
   (name and date) and offer to have them paste the transcript instead.
 
-**3. Saving to Carrara's own Ashby (Carrara staff only, optional).** A different feature from filling client forms. Uses either a
-Claude connector (`connectorPrefix`) or an API key on the **Carrara Ashby** page. Never ask for or type their API key into chat.
-Have them paste it into that page themselves.
+**3. Saving write-ups to Carrara's own Ashby — STRONGLY RECOMMENDED for Carrara staff.** This is the team's record of every write-up, so it
+outlives anyone's laptop. It is separate from filling a client's feedback form. Each write-up goes in as a **note** on the candidate
+in Carrara's Ashby (the candidate is created if needed). It is **not** a custom feedback form. The user previews and confirms every save.
+Nothing is sent without their confirmation, with one exception that is part of the standard flow: **when Today is pulled from a client's Ashby (or a
+screen is added by hand), the candidate is added to Carrara's Ashby automatically** with their LinkedIn, email and a résumé note (setting
+`addOnPull`, on by default). The **write-up** goes in later, as a note, only after they preview and confirm. Encourage them to set it up, and offer to walk them through it:
+- Pick how to reach Carrara's Ashby: the Ashby connector in their own Claude account (set `connectorPrefix`, for example
+  `mcp__claude_ai_Ashby`; they click Allow themselves), or an API key from a Carrara admin.
+- **Never ask for the API key in chat and never type it.** Have them paste it into the **Carrara Ashby** page themselves.
+- Set their name as the recruiter (`recruiter`), turn the switch on (`carraraEnabled`), click **Test connection** (`POST /api/carrara/test`),
+  then do one preview save together so they see exactly what goes in as a note. Never send without their confirmation.
+- Until it's on, the app shows a "Strongly recommended" bar at the top. Someone outside Carrara can click "Not at Carrara" to hide it.
 
 ## Fill methods (how feedback gets into a client's Ashby)
 - **Today there is one: Robot Chrome (Playwright).** A second Chrome window driven by Playwright, signed in with the user's own login.

@@ -35,7 +35,7 @@ async function api(req,res,path,clientRoutes){const method=req.method;const b=me
   await mutate(`prompts/${slug}.json`,p=>{delete p.match;Object.assign(p,{slug,...value});});return json(res,{ok:true});
  }
  if(path==='/api/config'){
-  if(method==='POST'){const patch={};for(const k of ['carraraEnabled','autoSave'])if(k in b){if(typeof b[k]!=='boolean')bad('Switch values must be true or false.');patch[k]=b[k];}
+  if(method==='POST'){const patch={};for(const k of ['carraraEnabled','autoSave','addOnPull'])if(k in b){if(typeof b[k]!=='boolean')bad('Switch values must be true or false.');patch[k]=b[k];}
    for(const k of ['connectorPrefix','noteTakerPrefix'])if(k in b){if(typeof b[k]!=='string'||!/^mcp__[A-Za-z0-9_]+$/.test(b[k]))bad('Use a valid MCP tool prefix.');patch[k]=b[k];}
    for(const k of ['noteTakerName','recruiter'])if(k in b){if(typeof b[k]!=='string'||!b[k].trim()||b[k].length>100)bad('Enter a short name.');patch[k]=b[k].trim();}
    if('connectionMode'in b){if(!['connector','apiKey'].includes(b.connectionMode))bad('Choose a connection mode.');patch.connectionMode=b.connectionMode;}

@@ -60,6 +60,14 @@ Later, **Clients & jobs** (top bar) is where settings live. Each client has its 
 3. After the call, open **Write up**. Paste the transcript (or fetch it from your note-taker), then **Write it up**.
 4. Review and edit the draft. Click **Fill** to put it into the client's Ashby form. **Read it, then submit it yourself.**
 
+## Keeping records in Carrara Ashby (strongly recommended for Carrara staff)
+
+Local data lives on one laptop. For Carrara recruiters, the app can also save every write-up to **Carrara's own Ashby** as a **note** on the candidate, so the team has a durable, searchable record. When Today is pulled from a client's Ashby (or you add a screen by hand), the candidate is added to Carrara's Ashby right away with their LinkedIn, email and a résumé note. After the call, the **write-up** goes in as a note. This is separate from the client's feedback form, which is filled in the client's own Ashby. You preview and confirm every save, and nothing is sent automatically. Set it up from **Carrara Ashby** in the top bar; Claude Code can walk you through it. Not at Carrara? Click "Not at Carrara" on the reminder bar to hide it.
+
+## Where the flipbook's candidate profile comes from
+
+**Get today's screens** doesn't read your calendar. Robot Chrome opens the client's Ashby **Upcoming** page, takes the interviews under Today, and opens each one's briefing and résumé pages. Claude turns that text into the candidate (name, role, time, experience, education, skills, LinkedIn) and never invents facts. So it sees whatever the client's Ashby shows the account you're signed in with. Screens that aren't there can be added by hand.
+
 ## How feedback gets into Ashby
 
 The app lists the options on each client's page. Only the first is built today:
