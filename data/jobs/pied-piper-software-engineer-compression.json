@@ -1,0 +1,44 @@
+{
+  "slug": "pied-piper-software-engineer-compression",
+  "client": "Pied Piper",
+  "roles": [
+    "Software Engineer, Compression"
+  ],
+  "fictional": true,
+  "title": "Software Engineer, Compression (fictional sample)",
+  "url": null,
+  "location": "New York · in office 3 days a week",
+  "type": "Full time",
+  "department": "Engineering",
+  "reportsTo": "Head of Engineering",
+  "comp": "$200K – $240K base (sample)",
+  "summary": "Build the compression engine at the core of the product: better ratios, no slower, and benchmarks that prove it.",
+  "needs": [
+    "Measures before optimizing",
+    "Knows entropy and delta coding well enough to explain tradeoffs",
+    "Has shipped something faster or smaller and can prove it",
+    "Willing to delete their own work"
+  ],
+  "process": [
+    [
+      "Recruiter screen",
+      "30–45 min",
+      "This call"
+    ],
+    [
+      "Hiring manager screen",
+      "60 min",
+      "Technical depth"
+    ],
+    [
+      "Systems design",
+      "75 min",
+      ""
+    ],
+    [
+      "Final round",
+      "60 min",
+      ""
+    ]
+  ]
+}

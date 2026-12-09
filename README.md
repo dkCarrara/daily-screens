@@ -1,0 +1,129 @@
+# Daily Screens
+
+**A small app that runs on your own laptop for a day of recruiter phone screens.**
+
+- **Before the call:** a flipbook with your interview script on the left and the candidate's résumé on the right. Names, companies and cities fill in for you. Tick sections off as you go.
+- **After the call:** a write-up drafted from the transcript, in the format of your client's feedback form.
+- **One click:** it fills the client's Ashby feedback form for you to review. **It never clicks Submit.** You do.
+
+Everything stays on your laptop. There is no server to host, no account to create, and nothing is sent anywhere except to your own Claude Code login when you ask for a write-up.
+
+![The flipbook: script on the left, résumé on the right](docs/flipbook.png)
+
+> The people and the company in the sample data (Riley Chen, Sam Okafor, "Pied Piper") are made up.
+
+---
+
+## Quick start
+
+You need **[Node.js](https://nodejs.org) 20 or newer** (the free "LTS" download). Google Chrome is needed only for the Ashby part. [Claude Code](https://claude.com/claude-code) is needed only for drafting write-ups.
+
+### The easy way: let Claude Code install it
+
+Open Claude Code (the **Code** tab in the Claude desktop app, or run `claude` in a terminal) and paste:
+
+```text
+Install Daily Screens from https://github.com/dkCarrara/daily-screens on this computer. Clone it to a folder called daily-screens on my Desktop, read CLAUDE.md, and follow it. Check Node is v20+, run npm install, pick a free port yourself and save it, start the app, and open it in my browser. Tell me the address and how to start it again next time.
+```
+
+### By hand
+
+```bash
+git clone https://github.com/dkCarrara/daily-screens.git
+cd daily-screens
+npm install
+npm start
+```
+
+Then open **http://localhost:4301**. Prefer double-clicking? Use `start.command` (Mac) or `start.bat` (Windows). They install what's missing, open the page and start the app. Keep that window open while you use it; closing it stops the app.
+
+No git? On GitHub choose **Code → Download ZIP**, unzip it, and run the same `npm install` and `npm start` inside the folder.
+
+---
+
+## First run: Get started
+
+The first time you open it, you land on a short **Get started** page. Pick whichever way feels easier:
+
+![The Get started page](docs/get-started.png)
+
+1. **Fill in a short form.** Your name, then a **client** (name, color, optional logo), then connecting that client's Ashby, then a **job** for that client, your **interview script**, and the **feedback form questions** for that job. About five minutes.
+2. **Tell Claude Code.** Paste your client, job, script and form questions into Claude Code and it sets everything up for you. It can even find the client's logo and brand color, and falls back to a neutral blue if it can't. The app is just files on your laptop, so changes show up when you refresh.
+3. **Look at the sample first.** Two made-up candidates so you can click around before setting anything up.
+
+Later, **Clients & jobs** (top bar) is where settings live. Each client has its own page (color, Ashby connection). Each job sits under its client (interview script, feedback form questions).
+
+## A day with it
+
+1. **Today's screens** lists your calls. Click one to open its flipbook.
+2. Run the call from the script. Tick sections as you go.
+3. After the call, open **Write up**. Paste the transcript (or fetch it from your note-taker), then **Write it up**.
+4. Review and edit the draft. Click **Fill** to put it into the client's Ashby form. **Read it, then submit it yourself.**
+
+## How the Ashby part works
+
+To fill a client's feedback form, the app uses a **separate Chrome window** (called *Robot Chrome*) that you sign in to the client's Ashby with, once. It's driven with [Playwright](https://playwright.dev), a free browser-automation tool originally built for testing websites. Your normal Chrome is never touched.
+
+What it will and won't do, by design:
+
+- It **never clicks Submit**, Skip or Add Private Note.
+- It **never fills Overall Recommendation or any score.** Those are your judgment.
+- It **never overwrites** a field that already has text.
+- Compensation goes only in the compensation field.
+- It reads your write-up as text. Claude decides which text goes in which field; Playwright does the typing.
+
+Set it up from **Clients & jobs → your client → Connect Ashby**.
+
+## Requirements
+
+| Thing | Needed for |
+| --- | --- |
+| Node.js 20+ | Everything |
+| Google Chrome | Filling Ashby (Robot Chrome) |
+| Claude Code, signed in | Drafting write-ups, "Get today's screens", Claude-assisted setup |
+| A note-taker such as Granola (optional) | Pulling transcripts. Pasting always works |
+
+Mac is the most tested. Windows and Linux paths for Chrome are in the code but have had little testing. Please open an issue if something doesn't work.
+
+## Keeping it up to date
+
+```bash
+cd daily-screens
+git add -A && git commit -m "my changes"   # saves your own scripts and clients first
+git pull
+```
+
+Your clients, scripts and prompts live in the `data/` folder. If git reports a conflict, ask Claude Code to resolve it and keep your data. Back up `data/` now and then. Don't move or delete the folder while you rely on it.
+
+## What's in the folder
+
+```
+server.mjs        local server (listens on 127.0.0.1 only)
+lib/              write-ups, Ashby filling, setup, storage
+public/           the pages you see in the browser
+data/             your clients, jobs, scripts, prompts and screens
+start.command     double-click launcher for Mac
+start.bat         double-click launcher for Windows
+CLAUDE.md         instructions Claude Code reads to help you
+```
+
+The port is saved in `data/config.local.json` (`{"port": 4301}` by default). That file and `data/state.json` are git-ignored so your personal data is never committed.
+
+## Privacy and safety
+
+- The server only listens on `127.0.0.1`. Nothing is exposed to your network.
+- Candidate data, transcripts and write-ups stay in the `data/` folder on your laptop.
+- Drafting uses your own Claude Code login (`claude -p`). Treat transcripts the way your company's policy says to treat candidate data.
+- Don't commit real candidate data if you fork this. `data/state.json` is ignored by default, but anything you paste into `data/` yourself is yours to manage.
+
+## Not affiliated
+
+This is an independent, unofficial tool. It is **not affiliated with, endorsed by or supported by Ashby, Anthropic, or any note-taker or ATS vendor.** It automates a browser you are already signed in to, the same way you would by hand. Use it in line with your own employer's policies and the terms of the services you use. You are responsible for what you submit.
+
+## Contributing
+
+Bugs, rough edges and ideas are welcome. Open an [issue](https://github.com/dkCarrara/daily-screens/issues) and say what you did, what you expected, and what happened. Screenshots help. Please never paste real candidate information into an issue.
+
+## License
+
+[MIT](LICENSE)

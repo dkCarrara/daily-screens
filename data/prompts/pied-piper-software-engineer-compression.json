@@ -1,0 +1,11 @@
+{
+  "slug": "pied-piper-software-engineer-compression",
+  "name": "Software Engineer, Compression screen",
+  "client": "Pied Piper",
+  "roles": [
+    "Software Engineer, Compression"
+  ],
+  "fictional": true,
+  "instructions": "# Software Engineer, Compression screen write-up\n\nWrite my feedback for a Pied Piper recruiter screen from the transcript. I review it before anything goes into Ashby.\n\n## Sources\n- The transcript. In it, \"Microphone\" is me and \"System audio\" is the candidate. Trust the transcript over any AI summary.\n\n## Hard stops\n- If the transcript has no candidate audio, do not write it. Say what is missing.\n- Never invent a quote, number or answer. \"Not covered in the screen\" is a fine answer.\n\n## Style\n- First person, as the recruiter. Short plain sentences. No hype words.\n- Evidence over opinion. Quotes word for word, trimmed to what matters.\n- Every (+) and (–) is one specific claim with the evidence in it.\n- Leave every score and the Overall Recommendation blank: write \"(you pick)\".\n- Compensation only under Compensation Expectations.\n\n## Output\nOne \"## <Ashby field name>\" heading per form field, in this order:\n## Overall Recommendation\n## Feedback / Raw Notes\n## Recruiter Feedback\n## Tell me about the most technically complex system you've designed or built.\n## Tell me about a time you made something meaningfully faster or smaller. What did you measure?\n## Tell me about a technical decision you reversed.\n## Compensation Expectations\n## Candidate Location\n## Work Authorization\n",
+  "reference": "Pied Piper is a fictional company. Replace this with the hiring manager's notes, the job's rubric, or the signals that matter for this role."
+}

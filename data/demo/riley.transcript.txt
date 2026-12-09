@@ -1,0 +1,23 @@
+[FICTIONAL DEMO TRANSCRIPT. Riley Chen is not a real candidate.]
+
+Microphone: Hi Riley, thanks for making the time. How much do you know about Pied Piper?
+
+System audio (Riley Chen): I know the compression work. What caught my eye is the claim of better ratios without slower speeds. I'm skeptical, which is partly why I'm interested.
+
+Microphone: Tell me about what you're doing at Packwell.
+
+System audio (Riley Chen): I'm a senior engineer on the sync engine. Last year I rewrote the chunking layer. Uploads got thirty-eight percent smaller and CPU stayed flat. I built a benchmark suite first, because nobody could agree on what faster meant.
+
+Microphone: Why benchmarks first?
+
+System audio (Riley Chen): Because we kept shipping wins that only showed up on one machine. So I made every change prove itself on the same twelve datasets before merging.
+
+Microphone: Tell me about something you built and then threw away.
+
+System audio (Riley Chen): A custom entropy coder. Three months of work. It beat the standard one by two percent and was a nightmare to maintain. I recommended we delete it and take the library. It was the right call.
+
+Microphone: Where are you based, and what range are you targeting?
+
+System audio (Riley Chen): Brooklyn. I'm at one-eighty base and looking for two-ten to two-forty. US citizen.
+
+Microphone: Thanks Riley. I'll share notes with the team and come back to you in a day or two.

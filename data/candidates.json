@@ -1,0 +1,141 @@
+[
+  {
+    "id": "riley",
+    "name": "Riley Chen",
+    "firstName": "Riley",
+    "lastInitial": "C",
+    "time": "10:00 AM",
+    "timeRange": "10:00–10:45 AM ET",
+    "title": "Senior Software Engineer",
+    "company": "Packwell",
+    "recentCompany": "Packwell",
+    "city": "Brooklyn",
+    "location": "Brooklyn, NY",
+    "email": null,
+    "phone": null,
+    "source": "Sourced (fictional demo)",
+    "linkedin": null,
+    "linkedinSource": "resume",
+    "ashby": null,
+    "summary": "Systems engineer focused on data compression. Fictional demo candidate.",
+    "experience": [
+      {
+        "title": "Senior Software Engineer",
+        "company": "Packwell",
+        "note": "Storage and sync",
+        "dates": "2022 – Present",
+        "bullets": [
+          "Rewrote the chunking layer of a file-sync engine; upload size dropped 38% with no extra CPU.",
+          "Built an entropy-coding benchmark suite the whole team uses before merging.",
+          "Mentor two engineers."
+        ]
+      },
+      {
+        "title": "Software Engineer",
+        "company": "Tidewater Systems",
+        "note": "Embedded firmware",
+        "dates": "2018 – 2022",
+        "bullets": [
+          "Cut firmware update size from 4 MB to 1.1 MB with delta encoding.",
+          "Wrote the C library that streams updates over a 2G link."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "school": "State University",
+        "degree": "B.S., Computer Science",
+        "dates": "2014 – 2018"
+      }
+    ],
+    "skills": [
+      "C++",
+      "Rust",
+      "Entropy coding",
+      "Delta encoding",
+      "Benchmarking",
+      "Systems design"
+    ],
+    "extra": "FICTIONAL demo candidate. Not a real person.",
+    "role": "Software Engineer, Compression",
+    "scriptSlug": "pied-piper-software-engineer-compression",
+    "promptSlug": "pied-piper-software-engineer-compression",
+    "briefingUrl": null,
+    "noteTakerMeetingId": null,
+    "client": "Pied Piper",
+    "interview": "Initial Phone Screen",
+    "screenDate": "2026-12-07",
+    "start": "2026-12-07T10:00:00-05:00",
+    "end": "2026-12-07T10:45:00-05:00",
+    "demo": true,
+    "fictional": true
+  },
+  {
+    "id": "sam",
+    "name": "Sam Okafor",
+    "firstName": "Sam",
+    "lastInitial": "O",
+    "time": "1:00 PM",
+    "timeRange": "1:00–1:45 PM ET",
+    "title": "Software Engineer",
+    "company": "Northfield Media",
+    "recentCompany": "Northfield Media",
+    "city": "Queens",
+    "location": "Queens, NY",
+    "email": null,
+    "phone": null,
+    "source": "Sourced (fictional demo)",
+    "linkedin": null,
+    "linkedinSource": "resume",
+    "ashby": null,
+    "summary": "Media-pipeline engineer. Fictional demo candidate.",
+    "experience": [
+      {
+        "title": "Software Engineer",
+        "company": "Northfield Media",
+        "note": "Video platform",
+        "dates": "2021 – Present",
+        "bullets": [
+          "Owns the transcoding pipeline; cut storage cost per hour of video by 22%.",
+          "Tuned encoder presets against a perceptual quality metric."
+        ]
+      },
+      {
+        "title": "Junior Software Engineer",
+        "company": "Harbor Labs",
+        "note": "Image tooling",
+        "dates": "2018 – 2021",
+        "bullets": [
+          "Shipped a WebP conversion service used by three product teams."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "school": "City College",
+        "degree": "B.S., Computer Engineering",
+        "dates": "2014 – 2018"
+      }
+    ],
+    "skills": [
+      "Go",
+      "C",
+      "Video codecs",
+      "Perceptual metrics",
+      "Pipelines"
+    ],
+    "extra": "FICTIONAL demo candidate. Not a real person.",
+    "role": "Software Engineer, Compression",
+    "scriptSlug": "pied-piper-software-engineer-compression",
+    "promptSlug": "pied-piper-software-engineer-compression",
+    "briefingUrl": null,
+    "noteTakerMeetingId": null,
+    "client": "Pied Piper",
+    "interview": "Initial Phone Screen",
+    "screenDate": "2026-12-07",
+    "start": "2026-12-07T13:00:00-05:00",
+    "end": "2026-12-07T13:45:00-05:00",
+    "demo": true,
+    "fictional": true
+  }
+]

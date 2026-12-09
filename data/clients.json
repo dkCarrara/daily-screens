@@ -1,0 +1,23 @@
+[
+  {
+    "key": "carrara",
+    "name": "Carrara",
+    "color": "#EB4C18",
+    "logo": "",
+    "logoFill": false,
+    "chrome": "#2E2B2B",
+    "windowPort": 9336,
+    "ashbyUrl": "https://app.ashbyhq.com"
+  },
+  {
+    "key": "pied-piper",
+    "name": "Pied Piper",
+    "color": "#2E9E5B",
+    "logo": "",
+    "logoFill": false,
+    "chrome": "#17472C",
+    "windowPort": 9333,
+    "ashbyUrl": "https://app.ashbyhq.com",
+    "sample": true
+  }
+]

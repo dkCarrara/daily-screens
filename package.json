@@ -1,0 +1,20 @@
+{
+  "name": "daily-screens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "description": "A local app for recruiter phone screens: flipbook before the call, write-up after, Ashby form filled for you to review.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dkCarrara/daily-screens.git"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

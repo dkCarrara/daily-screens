@@ -1,0 +1,56 @@
+# Daily Screens: notes for Claude Code
+
+This is a small local app (Node 20+, no hosting) for a recruiter's phone-screen day. The person using it may be new to
+local apps, so explain plainly and do the work for them.
+
+## Starting it
+- Mac: `./start.command`. Windows: `start.bat`. Both install packages if needed, open the page, and run the app.
+- The port is saved in `data/config.local.json` as `{"port": N}`. The first time, pick a free port, save it there, and
+  tell the user the address. Reuse it every time so their bookmark keeps working.
+- If the user says "start Daily Screens", run the launcher (in the background if you are in a Claude Code session, and
+  say the app stops when they quit Claude Code; the launcher file keeps working without it).
+- Offer once to put a shortcut to the launcher on their Desktop. Create it yourself so Mac doesn't block it.
+- Auto-start at login is optional. Ask before setting it up (Mac: a launchd agent; Windows: Task Scheduler).
+
+## First run and settings
+- On first run the app opens a **Get started** wizard at `/setup` (you: name, client, connect their Ashby, job, script, feedback
+  form questions, first screen). Walk the user through it; offer to do any step for them.
+- **Clients & jobs** (top bar) is where settings live: each client has its own page (color, Ashby connection) and each job sits
+  under its client (script, feedback form questions). Robot Chrome is set up there with **Connect Ashby**, not from the top bar.
+- If the user asks you to connect a client's Ashby: `POST /api/window/<client-key>/open` on the running app opens Robot Chrome
+  (a separate Chrome window). They sign in to that client's Ashby themselves. Never type their password.
+- The setup API creates things from plain answers; use it instead of editing JSON by hand. The app runs on the port in
+  `data/config.local.json`; all calls are `POST` with a JSON body to `http://localhost:<port>`:
+  - `/api/setup/me` `{recruiter, noteTakerName}`
+  - `/api/setup/client` `{name, color: "#RRGGBB"}` (returns the client, including its `key`)
+  - `/api/setup/client-brand` `{client, color: "#RRGGBB", logoUrl: "https://…"}` (sets or changes a client's color and logo)
+  - `/api/setup/job` `{client: "<client name>", title, needs: "one per line", summary}`
+  - `/api/setup/script` `{client, role, text}` (role = the job title; `[name]`, `[company]`, `[city]` fill per candidate)
+  - `/api/setup/prompt` `{client, role, fields: "Ashby form question titles, one per line", rules}`
+  - `/api/setup/candidate` `{client, role, name, time, company, city, resume}` (adds a screen by hand)
+  - `/api/setup/clear-sample` removes the made-up sample data (the Pied Piper client, its job, script, prompt and the two sample candidates; anything the user added stays). The app also shows a "Remove sample data" bar and button. If the user says "delete the sample data", call this, `/api/setup/finish` marks setup done.
+  The app reads its files on every request, so changes show up when the user refreshes. No restart needed.
+- If the user pastes their client, job, script and form questions into Claude Code, do all of it through these calls, then tell
+  them what you created and to click **Connect Ashby** on the Clients & jobs page.
+
+## Finding a client's logo and color
+- When you add a client, find its logo and brand color yourself. Don't ask the user for them.
+- Look at the client's public website (the user may give it, or search). Logo: the header logo image, else the `og:image`, else the
+  favicon; pick a direct `https` link to a PNG, SVG, JPG or WebP. Color: the `theme-color` meta tag, else the main button/brand color.
+  Use a color that is dark enough for white text; if the brand color is very light, use a darker shade of it.
+- Send both to `/api/setup/client` (when creating) or `/api/setup/client-brand` (later). The app downloads the logo itself.
+  If `logoFound` comes back false, try one other link, then stop.
+- **Defaults if you can't find them:** color `#2563EB`, no logo (the app shows the client's first letter). Say plainly that you
+  used defaults so the user can fix them. Use only public pages. Never sign in anywhere to get a logo.
+
+## Their changes
+- Their scripts, prompts, clients and candidates live in `data/`. Everything runs from this folder, so don't move or
+  delete it. Suggest they back up `data/` now and then.
+- If this folder came from a ZIP (no `.git`), updates mean downloading the new ZIP and copying their `data/` folder across.
+- To update to the latest version: commit their local changes first (`git add -A && git commit -m "my changes"`), then
+  `git pull`. If git reports a conflict, explain it plainly and resolve it with them, keeping their data.
+- Never click Submit in Ashby, never fill Overall Recommendation or scores, never overwrite a filled field.
+
+## Never
+- Don't touch files outside this folder (except installing Node if it was missing).
+- Don't put real candidate data in files that are committed to a shared repository.
