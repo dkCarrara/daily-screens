@@ -7,7 +7,8 @@
     "logoFill": false,
     "chrome": "#2E2B2B",
     "windowPort": 9336,
-    "ashbyUrl": "https://app.ashbyhq.com"
+    "ashbyUrl": "https://app.ashbyhq.com",
+    "ats": "ashby"
   },
   {
     "key": "pied-piper",
@@ -18,6 +19,7 @@
     "chrome": "#17472C",
     "windowPort": 9333,
     "ashbyUrl": "https://app.ashbyhq.com",
-    "sample": true
+    "sample": true,
+    "ats": "ashby"
   }
 ]

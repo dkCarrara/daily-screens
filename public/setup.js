@@ -3,6 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');return j;}
 
 const NOTSTEP=['claudepath'];
+const atsPrompt=()=>`Add auto-fill support for ${S.client.ats} to Daily Screens, for my client ${S.client.name}. Read CLAUDE.md (the section on other applicant tracking systems) first. Open a feedback form in the Robot Chrome window, work out how its fields are built, and write an adapter that follows the same safety rules: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field. Test it on a throwaway form, not a real candidate, and show me before you finish.`;
 const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['done','All set']];
 const S={i:0,me:{},client:null,job:null,script:null,format:null,screen:null,err:'',busy:false,win:null,pollTimer:null,sample:false};
 
@@ -51,13 +52,16 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <div class="actions"><button id="back">Back</button><button class="primary grow" id="next">Next: add your client</button></div>`;},
  client(){return `${S.client?crumb():''}<h2>Client page</h2><p class="lead">Add the company you're recruiting for. Each client gets its own color, its own jobs and its own Ashby sign-in, so you can always tell them apart.</p>
   <label>Client name</label><input type="text" id="cn" value="${esc(S.client?.name||'')}" placeholder="e.g. Acme">
+  <label>Which applicant tracking system (ATS) do they use?</label><select id="cats"><option value="ashby">Ashby</option><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="workday">Workday</option><option value="other">Something else</option></select>
+  <div class="help">Auto-fill is built for <b>Ashby</b>. The flipbook and write-up work with <b>any</b> ATS. For another one, Claude Code can add auto-fill later, and we'll give you the exact prompt.</div>
   <label>Client color <small>the app turns this color whenever you're working on this client</small></label><div class="row"><input type="color" id="cc" value="${esc(S.client?.color||'#2563EB')}"></div>
   <label>Logo image link <small>optional. Right-click their logo on their website and copy the image address. Skip it and the app shows the first letter.</small></label><input type="text" id="cl" placeholder="https://…">
   <div class="help">Don't want to hunt for the logo and color? Use <b>Tell Claude Code</b> on the first screen. It finds them for you, and falls back to a neutral blue if it can't.</div>
   ${errBox()}<div class="actions"><button id="back">Back</button><button class="primary grow" id="next">${S.client?'Next':'Create this client'}</button></div>`;},
  ashby(){const w=S.win||{};
+  if(S.client.ats&&S.client.ats!=='ashby')return `${crumb()}${where('client',S.client.name)}<h2>${esc(S.client.name)} uses ${esc(S.client.ats)}</h2><p class="lead">Auto-fill is built for <b>Ashby</b>, so it won't fill ${esc(S.client.ats)} forms yet. Everything else works now: your flipbook, the draft write-up, and copying the write-up in by hand.</p><div class="help"><b>Want auto-fill for ${esc(S.client.ats)}?</b> That takes <b>Claude Code</b>: it looks at the form and adds support to this app. It's a small job. Here's what to say:</div><textarea id="atsp" readonly style="min-height:130px">${esc(atsPrompt())}</textarea><div class="actions"><button id="back">Back</button><button id="copyats">Copy this prompt</button><button class="primary grow" id="next">Next: add a job</button></div>`;
   return `${crumb()}${where('client',S.client.name)}<h2>Connect ${esc(S.client.name)}'s Ashby</h2>
-  <p class="lead">To fill their feedback form for you, the app uses a separate Chrome window called <b>Robot Chrome</b>. You sign in to the client's Ashby in it, once. It never clicks Submit and never touches your normal Chrome.</p>
+  <p class="lead">Feedback goes into the client's Ashby <b>through the browser, with your own login</b>. No API key is needed, and you don't need anything from the client's admin. The app uses a separate Chrome window called <b>Robot Chrome</b>. You sign in to the client's Ashby in it, once. It never clicks Submit and never touches your normal Chrome.</p>
   <ol class="try"><li><b>Open Robot Chrome.</b> <button id="open" ${S.busy?'disabled':''}>Open Robot Chrome</button></li>
   <li><b>In that window, sign in to ${esc(S.client.name)}'s Ashby</b> with the login they gave you.</li>
   <li><b>Come back here.</b> It checks for you: <span class="status ${w.signedIn?'good':''}" id="win">${w.signedIn?'✓ Signed in to Ashby':w.open?'Window open, waiting for you to sign in…':'Robot Chrome not open yet'}</span></li></ol>
@@ -73,7 +77,8 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <div class="help">No script yet? Skip this. You can paste one later from the Clients &amp; jobs page. Or ask Claude Code: "write me a phone-screen script for ${esc(S.job.role)}".</div>${errBox()}
   <div class="actions"><button id="back">Back</button><button id="skipst">Skip for now</button><button class="primary grow" id="next">Save script</button></div>`;},
  format(){return `${crumb()}${where('job',S.job.role)}<h2>Feedback form questions</h2><p class="lead">After a call, the app drafts your write-up as <b>one answer per question on ${esc(S.client.name)}'s Ashby feedback form</b>. Tell it what those questions are, in order.</p>
-  <label>The question titles from the Ashby form <small>one per line, copy them straight from Ashby</small></label>
+  <div class="help"><b>Every client's form is different</b>, and so is every job's. So each job keeps its own list. The easy way: in the <b>Robot Chrome</b> window, open this job's feedback form in ${esc(S.client.name)}'s Ashby (click <b>Add Feedback</b> or <b>Edit</b>), then click the button. The app reads the question titles. It doesn't type anything or submit.<div style="margin-top:10px"><button type="button" id="readform">Read the questions from Ashby</button> <span id="rfmsg" class="muted"></span></div></div>
+  <label>The question titles from the Ashby form <small>one per line. Or paste them yourself.</small></label>
   <textarea id="ft" placeholder="Feedback / Raw Notes&#10;Recruiter Feedback&#10;Compensation Expectations&#10;Candidate Location">${esc(S.format?.fields||'')}</textarea>
   <label>Any rules of your own? <small>optional, in plain words</small></label><textarea id="fr" style="min-height:80px" placeholder="e.g. Always quote the candidate's comp number exactly.">${esc(S.format?.rules||'')}</textarea>
   <div class="help">Open any feedback form for this client in Ashby and copy the question titles. Never paste a candidate's name or notes here. These are just the form's labels.</div>${errBox()}
@@ -101,15 +106,16 @@ function bind(){
  const next=(fn)=>b('next',()=>run(async()=>{await fn();}));
  const step=S.i===-2?'claudepath':STEPS[S.i][0];
  if(step==='you')next(async()=>{const recruiter=val('rec'),noteTakerName=val('nt');await api('/api/setup/me',{recruiter,noteTakerName});S.me={recruiter,noteTakerName};go(2);});
- if(step==='client')next(async()=>{if(S.client&&val('cn')===S.client.name){go(3);return;}S.client=await api('/api/setup/client',{name:val('cn'),color:val('cc'),logoUrl:val('cl')});S.job=null;S.script=null;S.format=null;S.edit?showManage():go(3);});
- if(step==='ashby'){
+ if(step==='client')next(async()=>{if(S.client&&val('cn')===S.client.name){go(3);return;}S.client=await api('/api/setup/client',{name:val('cn'),color:val('cc'),logoUrl:val('cl'),ats:val('cats')});S.job=null;S.script=null;S.format=null;S.edit?showManage():go(3);});
+ if(step==='ashby'&&S.client.ats&&S.client.ats!=='ashby'){b('copyats',async()=>{const t=$('#atsp');try{await navigator.clipboard.writeText(t.value);$('#copyats').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(4));}
+ else if(step==='ashby'){
   b('open',()=>run(async()=>{S.win=await api(`/api/window/${S.client.key}/open`,{});S.busy=false;render();poll();}));
   b('skipwin',()=>after(4));next(async()=>after(4));
   if(S.win?.open&&!S.win.signedIn)poll();
  }
  if(step==='job')next(async()=>{const r=await api('/api/setup/job',{client:S.client.name,title:val('jt'),needs:val('jn'),summary:val('js')});S.job={role:r.role,slug:r.slug,needs:val('jn'),summary:val('js')};S.script=null;S.format=null;after(5);});
  if(step==='script'){b('skipst',()=>after(6));next(async()=>{await api('/api/setup/script',{client:S.client.name,role:S.job.role,text:val('st')});S.script={text:val('st')};after(6);});}
- if(step==='format'){b('skipft',()=>after(7));next(async()=>{await api('/api/setup/prompt',{client:S.client.name,role:S.job.role,fields:val('ft'),rules:val('fr')});S.format={fields:val('ft'),rules:val('fr')};after(7);});}
+ if(step==='format'){b('readform',async()=>{const btn=$('#readform'),msg=$('#rfmsg');btn.disabled=true;msg.textContent='Reading…';try{const r=await api('/api/setup/read-form',{client:S.client.name});$('#ft').value=r.titles.join('\n');msg.textContent='Found '+r.count+' questions. Check them below.';}catch(e){msg.textContent=e.message;}btn.disabled=false;});b('skipft',()=>after(7));next(async()=>{await api('/api/setup/prompt',{client:S.client.name,role:S.job.role,fields:val('ft'),rules:val('fr')});S.format={fields:val('ft'),rules:val('fr')};after(7);});}
  if(step==='screen'){b('skipsc',()=>after(8));next(async()=>{await api('/api/setup/candidate',{client:S.client.name,role:S.job.role,name:val('an'),time:val('at'),company:val('ac'),city:val('ay'),resume:val('ar')});S.screen=val('an');after(8);});}
  if(step==='done'){
   b('addmore',()=>{S.client=S.client;go(2);});
@@ -129,8 +135,8 @@ async function showManage(){
  const wins={};await Promise.all(mine.map(async c=>{try{wins[c.key]=await api('/api/window/'+c.key);}catch{wins[c.key]={open:false,signedIn:false};}}));
  const card=c=>{const w=wins[c.key]||{};const js=jobs.filter(j=>j.client===c.name);
   return `<section class="clientcard" style="--c:${esc(c.color)}"><div class="chead"><span class="chip" style="--c:${esc(c.color)}"><i>CLIENT PAGE</i>${esc(c.name)}</span><span class="muted">Settings for ${esc(c.name)} only</span></div>
-   <div class="srow"><div><b>Ashby connection</b><div class="muted">So the app can fill ${esc(c.name)}'s feedback form.</div></div><span class="status ${w.signedIn?'good':''}">${w.signedIn?'✓ Connected':w.open?'Sign in to Ashby in the window':'Not connected'}</span>
-    <button data-act="connect" data-key="${esc(c.key)}">${w.signedIn?'Reopen':'Connect Ashby'}</button></div>
+   ${c.ats&&c.ats!=='ashby'?`<div class="srow"><div><b>Auto-fill</b><div class="muted">Built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}, so ask Claude Code to add it. Your flipbook and write-ups already work.</div></div><span class="status">Not built yet</span><button data-act="atsprompt" data-key="${esc(c.key)}">Copy prompt for Claude Code</button></div>`:`<div class="srow"><div><b>Ashby connection</b><div class="muted">How feedback gets into ${esc(c.name)}'s Ashby: through the browser, with your own login. No API key.</div></div><span class="status ${w.signedIn?'good':''}">${w.signedIn?'✓ Connected':w.open?'Sign in to Ashby in the window':'Not connected'}</span>
+    <button data-act="connect" data-key="${esc(c.key)}">${w.signedIn?'Reopen':'Connect Ashby'}</button></div>`}
    <div class="jobs">${js.length?js.map(j=>{const role=j.roles?.[0]||j.title;const sc=scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));const pr=prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));
      return `<div class="jobrow"><span class="chip job"><i>JOB PAGE</i>${esc(role)}</span>
       <div class="srow"><div><b>Interview script</b></div><span class="status ${sc?'good':''}">${sc?'✓ Saved':'Missing'}</span><button data-act="script" data-key="${esc(c.key)}" data-role="${esc(role)}">${sc?'Edit':'Add'}</button></div>
@@ -144,6 +150,7 @@ async function showManage(){
  $('#addclient').onclick=()=>{S.client=null;S.job=null;S.i=2;S.edit=true;render();};
  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const c=byKey(b.dataset.key),act=b.dataset.act,role=b.dataset.role;S.client=c;
+  if(act==='atsprompt'){try{await navigator.clipboard.writeText(atsPrompt());b.textContent='Copied ✓';}catch{alert(atsPrompt());}return;}
   if(act==='connect'){b.disabled=true;b.textContent='Opening…';try{await api('/api/window/'+c.key+'/open',{});}catch(e){alert(e.message);}S.win=null;showManage();return;}
   if(act==='addjob'){S.job=null;S.i=4;render();return;}
   S.job={role,slug:'',needs:'',summary:''};

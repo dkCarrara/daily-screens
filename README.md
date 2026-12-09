@@ -74,11 +74,20 @@ What it will and won't do, by design:
 
 Set it up from **Clients & jobs → your client → Connect Ashby**.
 
+## Which applicant tracking systems (ATS)?
+
+**Auto-fill is built for [Ashby](https://www.ashbyhq.com) today.** Everything else (the flipbook, the write-up, Clients & jobs) works with **any** ATS, and you can always copy a write-up in by hand.
+
+Using Greenhouse, Lever, Workday or something else? When you add a client, choose its ATS. The app tells you auto-fill isn't built for it yet and gives you a ready-made prompt for **Claude Code**, which can look at your form and add support. That's a small job, but it does need Claude Code. See "Other applicant tracking systems" in [`CLAUDE.md`](CLAUDE.md). Pull requests that add an ATS are welcome.
+
+Every company's feedback form is different, and so is every job's. That's why each job keeps its own list of feedback form questions. In Ashby you don't have to type them: open the form in Robot Chrome and click **Read the questions from Ashby**.
+
 ## Requirements
 
 | Thing | Needed for |
 | --- | --- |
 | Node.js 20+ | Everything |
+| Ashby (for auto-fill) | Filling feedback forms. Other ATSs need a Claude Code adjustment |
 | Google Chrome | Filling Ashby (Robot Chrome) |
 | Claude Code, signed in | Drafting write-ups, "Get today's screens", Claude-assisted setup |
 | A note-taker such as Granola (optional) | Pulling transcripts. Pasting always works |

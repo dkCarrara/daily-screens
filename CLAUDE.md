@@ -43,6 +43,20 @@ local apps, so explain plainly and do the work for them.
 - **Defaults if you can't find them:** color `#2563EB`, no logo (the app shows the client's first letter). Say plainly that you
   used defaults so the user can fix them. Use only public pages. Never sign in anywhere to get a logo.
 
+## Other applicant tracking systems (Greenhouse, Lever, Workday, …)
+- **Auto-fill and day-fetch are built for Ashby only.** The flipbook, write-ups, Clients & jobs and copying a write-up by hand work
+  with any ATS. A client's `ats` field in `data/clients.json` says which system it uses (`ashby` by default).
+- If a client uses another ATS, the user needs Claude Code (you) to add support. Do it like this:
+  1. Ask which ATS and which feedback form. Have them connect the client's login in Robot Chrome and open a feedback form.
+  2. Inspect the open form with Playwright (read-only) and work out how its fields are built.
+  3. Write an adapter next to `lib/ashby-fill.mjs`. The Ashby-specific parts are: the `.input-wrapper` / `.ProseMirror` selectors,
+     the Submit-button detection in `markOpenForm`, the `app.ashbyhq.com` URL checks in `lib/client-window.mjs`
+     (`ashbyUrl`), `lib/day-fetch.mjs`, and the UI wording.
+  4. Keep every safety rule: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field.
+  5. Route to the new adapter by `client.ats` in `server.mjs`, and lift the "built for Ashby" guard for that ATS only.
+  6. Test on a throwaway or test form, never a real candidate, and show the user before finishing.
+- Until that's done, the Fill button explains this plainly. The user can still copy the write-up in by hand.
+
 ## Their changes
 - Their scripts, prompts, clients and candidates live in `data/`. Everything runs from this folder, so don't move or
   delete it. Suggest they back up `data/` now and then.
