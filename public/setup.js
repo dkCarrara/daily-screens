@@ -91,6 +91,7 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
  done(){return `${crumb()}<h1>You're set up.</h1><p class="lead">Here's what's on this laptop now:</p>
   <ul class="check"><li>You: ${esc(S.me.recruiter||'—')}</li>${S.client?`<li>Client: ${esc(S.client.name)}</li>`:''}${S.job?`<li>Job: ${esc(S.job.role)}</li>`:''}${S.script?'<li>Interview script</li>':''}${S.format?'<li>Feedback form questions</li>':''}${S.screen?'<li>First screen: '+esc(S.screen)+'</li>':''}</ul>
   <div class="help ok"><b>Each day:</b> open Daily Screens, click a screen, read the flipbook, take the call. After it, open <b>Write up</b>. Fill in Ashby with one click, review it, and submit it yourself.</div>
+  <div class="help"><b>Optional, for later:</b> pull transcripts straight from your note-taker. Tell Claude Code: <i>"Connect my note-taker so transcripts fetch automatically. Follow CLAUDE.md."</i> It walks you through it. You'll click Allow on your own account. Pasting a transcript always works too.</div>
   <label style="margin-top:20px"><input type="checkbox" id="clr" checked> Remove the sample candidates and sample client so I only see mine</label>${errBox()}
   <div class="actions"><button id="addmore">Add another job or client</button><button class="primary grow" id="finish">Open my day</button></div>`;}
 };

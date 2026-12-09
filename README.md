@@ -90,7 +90,7 @@ Every company's feedback form is different, and so is every job's. That's why ea
 | Ashby (for auto-fill) | Filling feedback forms. Other ATSs need a Claude Code adjustment |
 | Google Chrome | Filling Ashby (Robot Chrome) |
 | Claude Code, signed in | Drafting write-ups, "Get today's screens", Claude-assisted setup |
-| A note-taker such as Granola (optional) | Pulling transcripts. Pasting always works |
+| A note-taker such as Granola, added as a connector in your Claude account (optional) | Pulling transcripts automatically. Pasting always works. Ask Claude Code to walk you through it |
 
 Mac is the most tested. Windows and Linux paths for Chrome are in the code but have had little testing. Please open an issue if something doesn't work.
 

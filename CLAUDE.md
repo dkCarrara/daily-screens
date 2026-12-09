@@ -43,6 +43,30 @@ local apps, so explain plainly and do the work for them.
 - **Defaults if you can't find them:** color `#2563EB`, no logo (the app shows the client's first letter). Say plainly that you
   used defaults so the user can fix them. Use only public pages. Never sign in anywhere to get a logo.
 
+## Getting today's screens and transcripts working
+Two different things, with different needs. Explain them plainly and do the checking for the user.
+
+**1. "Get today's screens" (fills Today from a client's Ashby).** No connector needed.
+- It needs the client's Ashby connected in Robot Chrome (Clients & jobs → the client → **Connect Ashby**, then they sign in) and the
+  user's Claude Code signed in. That's all.
+- If it fails: check Robot Chrome is open and signed in (`GET /api/window/<client-key>`), and that Claude Code works (`claude -p "hi"`).
+- It only works for Ashby clients. Other ATSs: see "Other applicant tracking systems". Adding a screen by hand always works.
+
+**2. Transcripts from a note-taker (Granola or similar). Optional.** This does use a connector. Pasting a transcript always works.
+- The connector must be added to the user's own Claude account first. **You cannot sign in for them.** Tell them: in claude.ai go to
+  Settings → Connectors, add their note-taker, and click Connect/Allow. (In Claude Code, `/mcp` also shows connectors that need signing in.)
+  Whether they can add it depends on their Claude plan and their company's admin settings. If the option is missing, say so and
+  point them to their admin.
+- Then check it's visible to Claude Code: list the available tools or run `claude mcp list`. Connector tools are named
+  `mcp__claude_ai_<Name>__...`. The prefix is `mcp__claude_ai_<Name>` (for example `mcp__claude_ai_Granola`).
+- Save it in the app: `POST /api/config {"noteTakerName": "Granola", "noteTakerPrefix": "mcp__claude_ai_Granola"}`.
+- Test it with the user on one real call: Write up tab → **Fetch transcript**. If it can't find the meeting, say what it searched for
+  (name and date) and offer to have them paste the transcript instead.
+
+**3. Saving to Carrara's own Ashby (Carrara staff only, optional).** A different feature from filling client forms. Uses either a
+Claude connector (`connectorPrefix`) or an API key on the **Carrara Ashby** page. Never ask for or type their API key into chat.
+Have them paste it into that page themselves.
+
 ## Other applicant tracking systems (Greenhouse, Lever, Workday, …)
 - **Auto-fill and day-fetch are built for Ashby only.** The flipbook, write-ups, Clients & jobs and copying a write-up by hand work
   with any ATS. A client's `ats` field in `data/clients.json` says which system it uses (`ashby` by default).
