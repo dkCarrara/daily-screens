@@ -120,15 +120,30 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
   download the new ZIP and copy their old `data/` folder into it.
 - Never click Submit in Ashby, never fill Overall Recommendation or scores, never overwrite a filled field.
 
+## Auto-check: the morning pull (ask at install)
+- The app can read each Ashby client's Upcoming page by itself a few times a day, so screens and résumés are ready before the
+  recruiter asks. **During setup, ask the user two things and save their answers:** "What time should I first check each morning?
+  (default 7:00 AM)" and "How many checks a day? (default 4)". Spread them at least an hour apart (for example 7:00, 10:00, 1:00,
+  4:00) and save with `POST /api/autopull {"enabled": true, "times": ["07:00","10:00","13:00","16:00"], "weekdaysOnly": true}`.
+- Each check runs a random 0 to 10 minutes after its set time, fresh every day, so the 7:00 check lands anywhere from 7:00 to 7:10.
+  Weekdays only by default. Runs after 3:00 PM also read Tomorrow. If the laptop was asleep, only the latest missed check runs on wake.
+- It only works while the app is running and the laptop is awake. **Offer to start the app at login** (ask first; it's a login item):
+  `npm run autostart` turns it on, `npm run autostart off` turns it off, `npm run autostart status` shows which. Mac uses launchd. The
+  Windows version uses Task Scheduler and has not been tested on a real Windows machine, so say so.
+- It opens Robot Chrome itself if it's closed. If a client's Ashby sign-in has expired it skips that client, shows the reason in the status
+  line at the top of the app, and sends a Mac notification. Fix it with Clients & jobs → **Connect Ashby**.
+- To change it later (for example "make my morning check 6:30"), call `POST /api/autopull` again. `GET /api/autopull` shows the settings,
+  the last result and the next run. Keep the minimum spacing and the daily cap; don't add faster or extra checks.
+
 ## Be a quiet visitor to Ashby (important)
 - The user's Ashby logins belong to their clients. Automated-looking traffic could get an account flagged, which could cost them
   the client. **Treat every page load against a client's Ashby as expensive.**
-- **Never run loops, repeated reloads, stress tests, "try it 30 times", or polling against a client's Ashby.** Not to debug, not to
+- **Never run loops, repeated reloads, stress tests, "try it 30 times", or extra polling against a client's Ashby.** (The scheduled auto-check is the one allowed automation; don't make it faster.) Not to debug, not to
   measure speed. If something seems flaky, reason about the code or use a fake page, and **ask the user** before touching their
   real Ashby at all. If you must, do it once, one page at a time, with pauses.
 - Never open or close tabs in a Chrome window you didn't start. Robot Chrome is for this app only. Don't attach to the user's other
   Chrome windows or other tools' browser profiles.
-- The app itself only touches Ashby when the user clicks (Get today's screens, Fill), reuses one tab, pauses 1.5 to 3.5 seconds between
+- The app itself only touches Ashby when the user clicks (Get today's screens, Fill) or at the user's chosen auto-check times (a few a day, jittered, weekdays), reuses one tab, pauses 1.5 to 3.5 seconds between
   pages, waits at least 45 seconds between pulls for a client, and reads at most 20 screens per pull. Keep it that way.
 - Don't claim it's undetectable. It's a real Chrome with the user's real login, at human pace, but nobody can promise it won't be noticed.
 

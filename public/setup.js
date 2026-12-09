@@ -16,9 +16,12 @@ const bindMethods=c=>document.querySelectorAll('.mp').forEach(b=>b.onclick=async
 
 
 const recordPrompt=`Set up Carrara Ashby saving in Daily Screens for me. Read CLAUDE.md first (the Carrara Ashby section). Check whether my Claude account has the Ashby connector for Carrara's Ashby and set the connector name in the app, or have me paste an API key into the Carrara Ashby page myself (never into chat). Then turn the switch on, run Test connection, and do one preview of a save with me so I can see what goes in as a note. Never send anything I haven't confirmed.`;
+
+const autoTimes=(t0,n)=>{const [h,m]=t0.split(':').map(Number);const start=h*60+m,gap=Math.max(60,Math.min(180,Math.floor(540/Math.max(1,n-1))));return Array.from({length:n},(_,k)=>start+k*gap).filter(x=>x<1440).map(x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`);};
+const fmt12=t=>{const [h,m]=t.split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;};
 const NOTSTEP=['claudepath'];
 const atsPrompt=()=>`Add auto-fill support for ${S.client.ats} to Daily Screens, for my client ${S.client.name}. Read CLAUDE.md (the section on other applicant tracking systems) first. Open a feedback form in the Robot Chrome window, work out how its fields are built, and write an adapter that follows the same safety rules: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field. Test it on a throwaway form, not a real candidate, and show me before you finish.`;
-const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['record','Keep your records'],['done','All set']];
+const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['record','Keep your records'],['auto','Auto-check for screens'],['done','All set']];
 const S={i:0,me:{},client:null,job:null,script:null,format:null,screen:null,err:'',busy:false,win:null,pollTimer:null,sample:false};
 
 const crumb=()=>{
@@ -108,6 +111,13 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <textarea id="recp" readonly style="min-height:110px">${esc(recordPrompt)}</textarea>
   <div class="actions"><button id="back">Back</button><button id="copyrec">Copy this prompt</button><a class="button-link" href="/#tab=carrara" id="openrec">Open the Carrara Ashby page</a><button class="grow" id="next">I'll do it later</button></div>
   <p class="muted" style="margin-top:10px">If you skip it now, the app keeps reminding you at the top of the page until it's on.</p>`;},
+ auto(){const a=S.auto||{time:'07:00',n:4};
+  return `${crumb()}<h2>When should it check for your screens?</h2><p class="lead">Daily Screens can read your clients' Ashby <b>by itself</b>, a few times a day, so your screens and résumés are ready before you ask. Pick when the first check should happen each morning.</p>
+  <div class="row"><div style="flex:1"><label>First check each morning</label><input type="time" id="at0" value="${esc(a.time)}"></div><div style="flex:1"><label>Checks per day</label><select id="an0">${[2,3,4,5].map(n=>`<option ${a.n===n?'selected':''} value="${n}">${n}</option>`).join('')}</select></div></div>
+  <div class="help" id="autoprev"></div>
+  <ul class="check"><li>Each check lands a <b>random 0 to 10 minutes after</b> the set time, different every day, so it never hits at the same second.</li><li>It reads at most one list page per client, plus each new candidate once. That's less than you'd click by hand.</li><li>Weekdays only. It needs the app running and your laptop awake. If the laptop was asleep, it checks when it wakes.</li><li>It opens the Robot Chrome window itself if it's closed. If a sign-in has expired, it tells you.</li></ul>
+  <label><input type="checkbox" id="aon" ${a.off?'':'checked'}> Check automatically</label>${errBox()}
+  <div class="actions"><button id="back">Back</button><button class="primary grow" id="next">Save</button></div>`;},
  done(){return `${crumb()}<h1>You're set up.</h1><p class="lead">Here's what's on this laptop now:</p>
   <ul class="check"><li>You: ${esc(S.me.recruiter||'—')}</li>${S.client?`<li>Client: ${esc(S.client.name)}</li>`:''}${S.job?`<li>Job: ${esc(S.job.role)}</li>`:''}${S.script?'<li>Interview script</li>':''}${S.format?'<li>Feedback form questions</li>':''}${S.screen?'<li>First screen: '+esc(S.screen)+'</li>':''}</ul>
   <div class="help ok"><b>Each day:</b> open Daily Screens, click a screen, read the flipbook, take the call. After it, open <b>Write up</b>. Fill in Ashby with one click, review it, and submit it yourself.</div>
@@ -139,7 +149,9 @@ function bind(){
  if(step==='script'){b('skipst',()=>after(6));next(async()=>{await api('/api/setup/script',{client:S.client.name,role:S.job.role,text:val('st')});S.script={text:val('st')};after(6);});}
  if(step==='format'){b('readform',async()=>{const btn=$('#readform'),msg=$('#rfmsg');btn.disabled=true;msg.textContent='Reading…';try{const r=await api('/api/setup/read-form',{client:S.client.name});$('#ft').value=r.titles.join('\n');msg.textContent='Found '+r.count+' questions. Check them below.';}catch(e){msg.textContent=e.message;}btn.disabled=false;});b('skipft',()=>after(7));next(async()=>{await api('/api/setup/prompt',{client:S.client.name,role:S.job.role,fields:val('ft'),rules:val('fr')});S.format={fields:val('ft'),rules:val('fr')};after(7);});}
  if(step==='screen'){b('skipsc',()=>after(8));next(async()=>{await api('/api/setup/candidate',{client:S.client.name,role:S.job.role,name:val('an'),time:val('at'),company:val('ac'),city:val('ay'),resume:val('ar')});S.screen=val('an');after(8);});}
- if(step==='record'){b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(9));}
+ if(step==='record'){b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}}); next(async()=>go(9));}
+ if(step==='auto'){const upd=()=>{const t=autoTimes($('#at0').value||'07:00',+$('#an0').value);$('#autoprev').innerHTML='Checks at about <b>'+t.map(fmt12).join(', ')+'</b>.';};upd();$('#at0').oninput=upd;$('#an0').onchange=upd;
+   next(async()=>{const t0=$('#at0').value||'07:00',n=+$('#an0').value,on=$('#aon').checked;await api('/api/autopull',{enabled:on,times:autoTimes(t0,n),weekdaysOnly:true});S.auto={time:t0,n,off:!on};go(10);});}
  if(step==='done'){
   b('addmore',()=>{S.client=S.client;go(2);});
   b('finish',()=>run(async()=>{if($('#clr')?.checked)await api('/api/setup/clear-sample',{});await api('/api/setup/finish',{});location.href='/';}));

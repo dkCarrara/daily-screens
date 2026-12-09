@@ -76,3 +76,5 @@ nav a.navlink{display:inline-block;color:#c2bfb9;border-radius:6px;padding:13px 
 .nudge-bar{display:flex;align-items:center;gap:16px;background:#fdece4;border-bottom:1px solid #f1c5b0;color:#6b2a10;padding:9px 28px;font-size:14px}
 .nudge-bar span{flex:1}.nudge-bar a.nudge-cta{background:#EB4C18;color:#fff;border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .nudge-bar .nudge-hide{background:none;border:0;color:#8a4a2e;text-decoration:underline;cursor:pointer;font-size:13px}
+
+.auto-bar{background:#eef3ee;border-bottom:1px solid #d6e2d6;color:#2f5a3d;padding:6px 28px;font-size:13px}.auto-bar.warn{background:#fdf0ec;border-color:#f1c5b0;color:#7a2b14}.auto-err{font-weight:700}

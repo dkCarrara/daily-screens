@@ -64,6 +64,12 @@ Later, **Clients & jobs** (top bar) is where settings live. Each client has its 
 
 Local data lives on one laptop. For Carrara recruiters, the app can also save every write-up to **Carrara's own Ashby** as a **note** on the candidate, so the team has a durable, searchable record. When Today is pulled from a client's Ashby (or you add a screen by hand), the candidate is added to Carrara's Ashby right away with their LinkedIn, email and a résumé note. After the call, the **write-up** goes in as a note. This is separate from the client's feedback form, which is filled in the client's own Ashby. You preview and confirm every save, and nothing is sent automatically. Set it up from **Carrara Ashby** in the top bar; Claude Code can walk you through it. Not at Carrara? Click "Not at Carrara" on the reminder bar to hide it.
 
+## Automatic morning checks
+
+During setup you pick when the app should check for your screens, for example **7:00 AM**, and how many times a day (default 4, spread out). It reads each Ashby client's Upcoming page by itself so your screens and résumés are ready before you ask. A check runs a **random 0 to 10 minutes after** its set time, different every day, on weekdays. Checks after 3 PM also read Tomorrow. It reads one list page per client plus each new candidate once, which is less than you'd click by hand.
+
+It needs the app running and your laptop awake. If the laptop was asleep it checks when it wakes. To have the app start when you log in, run `npm run autostart` (Mac login item; the Windows version is untested). A status line at the top shows when it last checked and what it found. Change the times any time by asking Claude Code.
+
 ## Where the flipbook's candidate profile comes from
 
 **Get today's screens** doesn't read your calendar. Robot Chrome opens the client's Ashby **Upcoming** page, takes the interviews under Today, and opens each one's briefing and résumé pages. Claude turns that text into the candidate (name, role, time, experience, education, skills, LinkedIn) and never invents facts. So it sees whatever the client's Ashby shows the account you're signed in with. Screens that aren't there can be added by hand.

@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
+import {startScheduler} from './lib/scheduler.mjs';
 import {ensureData,getDay,getCandidate,readJSON,mutate,updateCandidate,getConfig,publicConfig,prompts,jobs} from './lib/store.mjs';
 import {runClaude} from './lib/claude.mjs';
 import {buildWritePrompt,HOUSE_RULES} from './lib/writeup.mjs';
@@ -67,9 +68,9 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 export function createHandler({clientRoutes=createClientRoutes(),setupRoutes=createSetupRoutes()}={}){const ready=ensureData();return async(req,res)=>{await ready;
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
  try{if(![`localhost:${PORT}`,`127.0.0.1:${PORT}`].includes(req.headers.host))bad(`Use http://localhost:${PORT}.`,403);if(req.headers.origin&&![`http://localhost:${PORT}`,`http://127.0.0.1:${PORT}`].includes(req.headers.origin))bad('This request must come from the local app.',403);
- const path=decodeURIComponent(new URL(req.url,`http://localhost:${PORT}`).pathname);if(path.startsWith('/api/setup')){const setup=await setupRoutes(req.method,path,req.method==='POST'?await body(req):{});return json(res,setup);}if(path.startsWith('/api/'))return await api(req,res,path,clientRoutes);
+ const path=decodeURIComponent(new URL(req.url,`http://localhost:${PORT}`).pathname);if(path.startsWith('/api/setup')||path==='/api/autopull'){const setup=await setupRoutes(req.method,path,req.method==='POST'?await body(req):{});return json(res,setup);}if(path.startsWith('/api/'))return await api(req,res,path,clientRoutes);
  if(!['GET','HEAD'].includes(req.method))bad('Method not allowed.',405);if(path==='/'&&!new URL(req.url,`http://localhost:${PORT}`).search&&!process.env.HOME_PAGE&&!(await getConfig()).setupDone){res.writeHead(302,{Location:'/setup'});return res.end();}const bareHome=path==='/'&&!new URL(req.url,`http://localhost:${PORT}`).search&&process.env.HOME_PAGE==='present';const file=resolve(PUBLIC,'.'+(bareHome?'/present.html':path==='/'?'/index.html':path==='/present'?'/present.html':path==='/setup'?'/setup.html':path));if(!file.startsWith(PUBLIC+sep))bad('File not found.',404);const data=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(req.method==='HEAD'?undefined:data);
  }catch(e){const status=e.status|| (e.code==='ENOENT'?404:500);json(res,{error:e.code==='ENOENT'?'File not found.':e.code?'The local request failed. Check your settings and try again.':e.message||'The request failed.'},status);}
 };}
 export const server=http.createServer(createHandler());
-if(process.argv[1]===fileURLToPath(import.meta.url))server.listen(PORT,'127.0.0.1',()=>console.log(`Daily Screens · http://localhost:${PORT}`));
+if(process.argv[1]===fileURLToPath(import.meta.url))server.listen(PORT,'127.0.0.1',()=>{console.log(`Daily Screens · http://localhost:${PORT}`);startScheduler();});
