@@ -67,6 +67,15 @@ Two different things, with different needs. Explain them plainly and do the chec
 Claude connector (`connectorPrefix`) or an API key on the **Carrara Ashby** page. Never ask for or type their API key into chat.
 Have them paste it into that page themselves.
 
+## Fill methods (how feedback gets into a client's Ashby)
+- **Today there is one: Robot Chrome (Playwright).** A second Chrome window driven by Playwright, signed in with the user's own login.
+  It needs nothing from the client. It never submits; the user reviews and submits.
+- **Ashby connector (MCP)** and a **client Ashby API key** are shown in the app as "Not built". The connector reaches the user's *own*
+  Ashby, usually not the client's. Ashby's API may submit instead of leaving a draft. If a user asks for one, check it can keep every
+  safety rule (never submit for them, never fill scores or the overall recommendation, never overwrite a filled field) and say plainly
+  if it can't. Keys are pasted into the app's own settings page by the user, never into chat.
+- The app's Fill button is labeled with the method in use ("Fill with Robot Chrome"). Keep it that way if you add methods.
+
 ## Other applicant tracking systems (Greenhouse, Lever, Workday, …)
 - **Auto-fill and day-fetch are built for Ashby only.** The flipbook, write-ups, Clients & jobs and copying a write-up by hand work
   with any ATS. A client's `ats` field in `data/clients.json` says which system it uses (`ashby` by default).

@@ -60,6 +60,18 @@ Later, **Clients & jobs** (top bar) is where settings live. Each client has its 
 3. After the call, open **Write up**. Paste the transcript (or fetch it from your note-taker), then **Write it up**.
 4. Review and edit the draft. Click **Fill** to put it into the client's Ashby form. **Read it, then submit it yourself.**
 
+## How feedback gets into Ashby
+
+The app lists the options on each client's page. Only the first is built today:
+
+| Method | Status |
+| --- | --- |
+| **Robot Chrome (Playwright)** | **In use.** Your own login, nothing needed from the client. Never submits. |
+| Ashby connector (MCP) | Not built. Reaches your own Ashby, usually not the client's. |
+| Client's Ashby API key | Not built. Needs the client's admin, and Ashby's API may submit instead of leaving a draft. |
+
+Claude Code can add the other two for a specific client if you need them. See "Fill methods" in [`CLAUDE.md`](CLAUDE.md).
+
 ## How the Ashby part works
 
 To fill a client's feedback form, the app uses a **separate Chrome window** (called *Robot Chrome*) that you sign in to the client's Ashby with, once. It's driven with [Playwright](https://playwright.dev), a free browser-automation tool originally built for testing websites. Your normal Chrome is never touched.

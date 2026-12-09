@@ -2,6 +2,18 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');return j;}
 
+
+const methodPrompt=(c,m)=>`Add a ${m==='mcp'?'Claude Ashby connector (MCP)':'client Ashby API key'} fill method to Daily Screens for my client ${c.name}. Read CLAUDE.md first (the section on fill methods). Keep every safety rule: never submit for me, never fill scores or the overall recommendation, never overwrite a filled field. ${m==='api'?'Ashby\'s API may submit feedback instead of leaving a draft, so only build this if you can leave it for me to review and submit myself, and tell me plainly if you can\'t. ':''}Tell me what ${m==='mcp'?'connector access':'API key'} you need from me and where to paste it, and never ask me to paste a key into chat.`;
+const methodCards=c=>`<div class="methods"><div class="mhead">How feedback gets into ${esc(c.name)}'s Ashby</div>
+ <div class="method on"><div class="mtop"><b>Robot Chrome (Playwright)</b><span class="mtag good">In use · recommended</span></div>
+  <p>A second Chrome window, driven by <b>Playwright</b> (a free browser-automation tool). You sign in with <b>your own login</b>; nothing is needed from the client's admin. It types into the form and <b>never clicks Submit</b>: you read it, then submit it yourself.</p></div>
+ <div class="method off"><div class="mtop"><b>Ashby connector (MCP)</b><span class="mtag">Not built</span></div>
+  <p>Uses the Ashby connector in your Claude account. That connects to <b>your own</b> Ashby (your company's), usually not the client's, so it rarely fits a client's Ashby.</p><button type="button" class="mp" data-method="mcp">Copy prompt for Claude Code</button></div>
+ <div class="method off"><div class="mtop"><b>Client's Ashby API key</b><span class="mtag">Not built</span></div>
+  <p>Needs the client's admin to create a key and give it to you. Ashby's API may <b>submit</b> feedback instead of leaving a draft, so it needs care.</p><button type="button" class="mp" data-method="api">Copy prompt for Claude Code</button></div>
+</div>`;
+const bindMethods=c=>document.querySelectorAll('.mp').forEach(b=>b.onclick=async()=>{const t=methodPrompt(c,b.dataset.method);try{await navigator.clipboard.writeText(t);b.textContent='Copied ✓';}catch{alert(t);}});
+
 const NOTSTEP=['claudepath'];
 const atsPrompt=()=>`Add auto-fill support for ${S.client.ats} to Daily Screens, for my client ${S.client.name}. Read CLAUDE.md (the section on other applicant tracking systems) first. Open a feedback form in the Robot Chrome window, work out how its fields are built, and write an adapter that follows the same safety rules: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field. Test it on a throwaway form, not a real candidate, and show me before you finish.`;
 const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['done','All set']];
@@ -61,8 +73,7 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
  ashby(){const w=S.win||{};
   if(S.client.ats&&S.client.ats!=='ashby')return `${crumb()}${where('client',S.client.name)}<h2>${esc(S.client.name)} uses ${esc(S.client.ats)}</h2><p class="lead">Auto-fill is built for <b>Ashby</b>, so it won't fill ${esc(S.client.ats)} forms yet. Everything else works now: your flipbook, the draft write-up, and copying the write-up in by hand.</p><div class="help"><b>Want auto-fill for ${esc(S.client.ats)}?</b> That takes <b>Claude Code</b>: it looks at the form and adds support to this app. It's a small job. Here's what to say:</div><textarea id="atsp" readonly style="min-height:130px">${esc(atsPrompt())}</textarea><div class="actions"><button id="back">Back</button><button id="copyats">Copy this prompt</button><button class="primary grow" id="next">Next: add a job</button></div>`;
   return `${crumb()}${where('client',S.client.name)}<h2>Connect ${esc(S.client.name)}'s Ashby</h2>
-  <p class="lead">Feedback goes into the client's Ashby <b>through the browser, with your own login</b>. No API key is needed, and you don't need anything from the client's admin. The app uses a separate Chrome window called <b>Robot Chrome</b>. You sign in to the client's Ashby in it, once. It never clicks Submit and never touches your normal Chrome.</p>
-  <ol class="try"><li><b>Open Robot Chrome.</b> <button id="open" ${S.busy?'disabled':''}>Open Robot Chrome</button></li>
+  <p class="lead">Here are the ways feedback can get into their Ashby, and which one this app uses.</p>${methodCards(S.client)}<h3 style="margin:22px 0 6px">Set up Robot Chrome (Playwright)</h3><ol class="try"><li><b>Open Robot Chrome.</b> <button id="open" ${S.busy?'disabled':''}>Open Robot Chrome</button></li>
   <li><b>In that window, sign in to ${esc(S.client.name)}'s Ashby</b> with the login they gave you.</li>
   <li><b>Come back here.</b> It checks for you: <span class="status ${w.signedIn?'good':''}" id="win">${w.signedIn?'✓ Signed in to Ashby':w.open?'Window open, waiting for you to sign in…':'Robot Chrome not open yet'}</span></li></ol>
   <div class="help">This needs <b>Google Chrome</b> installed. If you don't have this client's Ashby login yet, skip it for now. You can do it later from the top of the app.</div>${errBox()}
@@ -111,6 +122,7 @@ function bind(){
  if(step==='ashby'&&S.client.ats&&S.client.ats!=='ashby'){b('copyats',async()=>{const t=$('#atsp');try{await navigator.clipboard.writeText(t.value);$('#copyats').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(4));}
  else if(step==='ashby'){
   b('open',()=>run(async()=>{S.win=await api(`/api/window/${S.client.key}/open`,{});S.busy=false;render();poll();}));
+  bindMethods(S.client);
   b('skipwin',()=>after(4));next(async()=>after(4));
   if(S.win?.open&&!S.win.signedIn)poll();
  }
@@ -136,7 +148,7 @@ async function showManage(){
  const wins={};await Promise.all(mine.map(async c=>{try{wins[c.key]=await api('/api/window/'+c.key);}catch{wins[c.key]={open:false,signedIn:false};}}));
  const card=c=>{const w=wins[c.key]||{};const js=jobs.filter(j=>j.client===c.name);
   return `<section class="clientcard" style="--c:${esc(c.color)}"><div class="chead"><span class="chip" style="--c:${esc(c.color)}"><i>CLIENT PAGE</i>${esc(c.name)}</span><span class="muted">Settings for ${esc(c.name)} only</span></div>
-   ${c.ats&&c.ats!=='ashby'?`<div class="srow"><div><b>Auto-fill</b><div class="muted">Built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}, so ask Claude Code to add it. Your flipbook and write-ups already work.</div></div><span class="status">Not built yet</span><button data-act="atsprompt" data-key="${esc(c.key)}">Copy prompt for Claude Code</button></div>`:`<div class="srow"><div><b>Ashby connection</b><div class="muted">How feedback gets into ${esc(c.name)}'s Ashby: through the browser, with your own login. No API key.</div></div><span class="status ${w.signedIn?'good':''}">${w.signedIn?'✓ Connected':w.open?'Sign in to Ashby in the window':'Not connected'}</span>
+   ${c.ats&&c.ats!=='ashby'?`<div class="srow"><div><b>Auto-fill</b><div class="muted">Built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}, so ask Claude Code to add it. Your flipbook and write-ups already work.</div></div><span class="status">Not built yet</span><button data-act="atsprompt" data-key="${esc(c.key)}">Copy prompt for Claude Code</button></div>`:`${methodCards(c)}<div class="srow"><div><b>Robot Chrome connection</b><div class="muted">Sign in to ${esc(c.name)}'s Ashby once, in the Robot Chrome window.</div></div><span class="status ${w.signedIn?'good':''}">${w.signedIn?'✓ Connected':w.open?'Sign in to Ashby in the window':'Not connected'}</span>
     <button data-act="connect" data-key="${esc(c.key)}">${w.signedIn?'Reopen':'Connect Ashby'}</button></div>`}
    <div class="jobs">${js.length?js.map(j=>{const role=j.roles?.[0]||j.title;const sc=scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));const pr=prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));
      return `<div class="jobrow"><span class="chip job"><i>JOB PAGE</i>${esc(role)}</span>
@@ -147,10 +159,12 @@ async function showManage(){
   ${mine.map(card).join('')||'<p class="muted">No clients yet.</p>'}${sample.length?`<div class="clientcard" style="--c:#c9a24a"><div class="chead"><span class="chip" style="--c:#8a6d1f"><i>SAMPLE</i>${sample.map(s=>esc(s.name)).join(', ')}</span><span class="muted">Made-up data so you can look around</span></div><div class="srow"><div><b>Done looking around?</b><div class="muted">Removes the sample client, job, script and candidates. Anything you added stays.</div></div><button id="rmsample">Remove sample data</button></div></div>`:''}
   <div class="actions"><button class="primary" id="addclient">+ Add a client</button></div></div>`;
  const byKey=k=>mine.find(c=>c.key===k);
+ document.querySelectorAll('.clientcard').forEach((el,i)=>{const c=mine[i];if(c&&el.querySelector('.mp')){el.querySelectorAll('.mp').forEach(b=>b.onclick=async()=>{const t=methodPrompt(c,b.dataset.method);try{await navigator.clipboard.writeText(t);b.textContent='Copied ✓';}catch{alert(t);}});}});
  const rm=$('#rmsample');if(rm)rm.onclick=async()=>{if(!confirm('Remove the sample client, job, script and candidates?\n\nAnything you added yourself stays.'))return;await api('/api/setup/clear-sample',{});showManage();};
  $('#addclient').onclick=()=>{S.client=null;S.job=null;S.i=2;S.edit=true;render();};
  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const c=byKey(b.dataset.key),act=b.dataset.act,role=b.dataset.role;S.client=c;
+  if(act==='methodprompt')return;
   if(act==='atsprompt'){try{await navigator.clipboard.writeText(atsPrompt());b.textContent='Copied ✓';}catch{alert(atsPrompt());}return;}
   if(act==='connect'){b.disabled=true;b.textContent='Opening…';try{await api('/api/window/'+c.key+'/open',{});}catch(e){alert(e.message);}S.win=null;showManage();return;}
   if(act==='addjob'){S.job=null;S.i=4;render();return;}
