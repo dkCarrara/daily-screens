@@ -5,7 +5,7 @@ local apps, so explain plainly and do the work for them.
 
 ## Starting it
 - Mac: `./start.command`. Windows: `start.bat`. Both install packages if needed, open the page, and run the app.
-- The port is saved in `data/config.local.json` as `{"port": N}`. The first time, pick a free port, save it there, and
+- The port is saved in `data/config.local.json` as `{"port": N}`. The first time, pick a free port, save it there (`mkdir -p data` first), and
   tell the user the address. Reuse it every time so their bookmark keeps working.
 - If the user says "start Daily Screens", run the launcher (in the background if you are in a Claude Code session, and
   say the app stops when they quit Claude Code; the launcher file keeps working without it).
@@ -90,14 +90,20 @@ Have them paste it into that page themselves.
   6. Test on a throwaway or test form, never a real candidate, and show the user before finishing.
 - Until that's done, the Fill button explains this plainly. The user can still copy the write-up in by hand.
 
-## Their changes
-- Their scripts, prompts, clients and candidates live in `data/`. Everything runs from this folder, so don't move or
-  delete it. Suggest they back up `data/` now and then.
-- If this folder came from a ZIP (no `.git`), updates mean downloading the new ZIP and copying their `data/` folder across.
-- To update to the latest version: commit their local changes first (`git add -A && git commit -m "my changes"`), then
-  `git pull`. If git reports a conflict, explain it plainly and resolve it with them, keeping their data.
+## Their data and updates
+- **Their data lives in `data/`** (clients, jobs, scripts, prompts, screens, transcripts, write-ups, settings). Git ignores it, so
+  updates never touch it and it can never be committed by accident. The repo ships sample data in `sample-data/`; on first start the
+  app copies it into `data/` (it never overwrites what's there). Don't edit `sample-data/` for the user's own stuff.
+- Everything runs from this folder, so don't move or delete it. **To back up, copy the `data/` folder.** Suggest they do that now
+  and then. To move to a new laptop, install fresh and copy `data/` across.
+- Sensitive, and why it matters: `data/` holds candidate résumés, transcripts and write-ups; `data/config.local.json` may hold an
+  API key. Treat the folder like candidate records. Never paste its contents into chat, an issue or a public repo.
+- The Robot Chrome sign-ins (a client's Ashby login) live **outside** this folder, in the user's profile folder
+  (Mac: `~/Library/Application Support/daily-screens/`). Deleting that folder signs them out.
+- To update: `git pull`. Their data is untouched, so there is nothing to save first. If this folder came from a ZIP (no `.git`),
+  download the new ZIP and copy their old `data/` folder into it.
 - Never click Submit in Ashby, never fill Overall Recommendation or scores, never overwrite a filled field.
 
 ## Never
 - Don't touch files outside this folder (except installing Node if it was missing).
-- Don't put real candidate data in files that are committed to a shared repository.
+- Don't put real candidate data in files that are committed to a shared repository. (`data/` is git-ignored for this reason.)

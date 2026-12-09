@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
-import {getDay,getCandidate,readJSON,mutate,updateCandidate,getConfig,publicConfig,prompts,jobs} from './lib/store.mjs';
+import {ensureData,getDay,getCandidate,readJSON,mutate,updateCandidate,getConfig,publicConfig,prompts,jobs} from './lib/store.mjs';
 import {runClaude} from './lib/claude.mjs';
 import {buildWritePrompt,HOUSE_RULES} from './lib/writeup.mjs';
 import {fetchTranscript} from './lib/notetaker.mjs';
@@ -64,7 +64,7 @@ async function api(req,res,path,clientRoutes){const method=req.method;const b=me
  bad('Route not found.',404);
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp4':'video/mp4'};
-export function createHandler({clientRoutes=createClientRoutes(),setupRoutes=createSetupRoutes()}={}){return async(req,res)=>{
+export function createHandler({clientRoutes=createClientRoutes(),setupRoutes=createSetupRoutes()}={}){const ready=ensureData();return async(req,res)=>{await ready;
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
  try{if(![`localhost:${PORT}`,`127.0.0.1:${PORT}`].includes(req.headers.host))bad(`Use http://localhost:${PORT}.`,403);if(req.headers.origin&&![`http://localhost:${PORT}`,`http://127.0.0.1:${PORT}`].includes(req.headers.origin))bad('This request must come from the local app.',403);
  const path=decodeURIComponent(new URL(req.url,`http://localhost:${PORT}`).pathname);if(path.startsWith('/api/setup')){const setup=await setupRoutes(req.method,path,req.method==='POST'?await body(req):{});return json(res,setup);}if(path.startsWith('/api/'))return await api(req,res,path,clientRoutes);

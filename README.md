@@ -106,15 +106,20 @@ Every company's feedback form is different, and so is every job's. That's why ea
 
 Mac is the most tested. Windows and Linux paths for Chrome are in the code but have had little testing. Please open an issue if something doesn't work.
 
-## Keeping it up to date
+## Where your data lives (and updates)
+
+Everything you add, your clients, jobs, scripts, prompts, screens, transcripts and write-ups, is saved in the **`data/`** folder inside the app folder, on your laptop. Nothing is uploaded anywhere. Git ignores `data/`, so **updates never touch it and it can never be committed by accident.**
 
 ```bash
 cd daily-screens
-git add -A && git commit -m "my changes"   # saves your own scripts and clients first
-git pull
+git pull        # updates the app. Your data/ folder is untouched.
 ```
 
-Your clients, scripts and prompts live in the `data/` folder. If git reports a conflict, ask Claude Code to resolve it and keep your data. Back up `data/` now and then. Don't move or delete the folder while you rely on it.
+- **Back up** by copying the `data/` folder. **New laptop?** Install fresh and copy `data/` across.
+- **Don't move or delete the app folder** while you rely on it. Your data is in there.
+- `data/` contains candidate résumés, transcripts and write-ups, and `data/config.local.json` may hold an API key. Treat it like candidate records. Don't paste it into an issue or share it.
+- The Robot Chrome sign-ins (your client Ashby logins) are stored **outside** the folder, in your user profile (Mac: `~/Library/Application Support/daily-screens/`). Deleting that folder signs you out.
+- The repo ships made-up sample data in `sample-data/`. On first start it's copied into `data/`, and **Remove sample data** in the app clears it.
 
 ## What's in the folder
 
@@ -122,20 +127,21 @@ Your clients, scripts and prompts live in the `data/` folder. If git reports a c
 server.mjs        local server (listens on 127.0.0.1 only)
 lib/              write-ups, Ashby filling, setup, storage
 public/           the pages you see in the browser
-data/             your clients, jobs, scripts, prompts and screens
+sample-data/      made-up sample data shipped with the app
+data/             YOUR data (created on first start, git-ignored)
 start.command     double-click launcher for Mac
 start.bat         double-click launcher for Windows
 CLAUDE.md         instructions Claude Code reads to help you
 ```
 
-The port is saved in `data/config.local.json` (`{"port": 4301}` by default). That file and `data/state.json` are git-ignored so your personal data is never committed.
+The port is saved in `data/config.local.json` (`{"port": 4301}` by default).
 
 ## Privacy and safety
 
 - The server only listens on `127.0.0.1`. Nothing is exposed to your network.
 - Candidate data, transcripts and write-ups stay in the `data/` folder on your laptop.
 - Drafting uses your own Claude Code login (`claude -p`). Treat transcripts the way your company's policy says to treat candidate data.
-- Don't commit real candidate data if you fork this. `data/state.json` is ignored by default, but anything you paste into `data/` yourself is yours to manage.
+- If you fork this, `data/` is git-ignored by default. Keep it that way.
 
 ## Not affiliated
 

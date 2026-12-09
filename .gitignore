@@ -1,4 +1,3 @@
 node_modules/
-data/config.local.json
-data/state.json
+data/
 .DS_Store
