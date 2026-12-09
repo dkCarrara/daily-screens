@@ -10,6 +10,8 @@ Everything stays on your laptop. There is no server to host, no account to creat
 
 ![The flipbook: script on the left, résumé on the right](docs/flipbook.png)
 
+> **Early testers:** see [docs/TESTING.md](docs/TESTING.md) for what to try, in what order, and what to report.
+
 > The people and the company in the sample data (Riley Chen, Sam Okafor, "Pied Piper") are made up.
 
 ---
