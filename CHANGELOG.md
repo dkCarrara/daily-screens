@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- **After each call, the feedback is waiting.** About 10 minutes after a call ends, the app fetches your transcript from your note-taker and drafts your feedback for you to review. It never touches Ashby and sends nothing anywhere. You choose in setup whether it fetches and whether it also drafts (each draft uses a little of your Claude plan). Today and yesterday only, up to 6 tries 10 minutes apart, 3 screens per pass; says plainly if the transcript or a feedback prompt is missing.
+- The Write up tab says what's happening: "I'll look for it around 4:55 PM", "couldn't find it yet, trying again", or "DRAFTED FOR YOU".
+
 ## 0.2.0
 - **Calendar tab** with **Screen-a-lytics**: a Week / Month / All view of every screen (past, today, upcoming) with simple numbers that add up. Numbers come only from the app's own saved data. Add a screen for any day from the calendar.
 - **Left side, calmer:** today's screens show as full cards; tomorrow, later days and earlier days fold into one line each ("Tomorrow · Thu Dec 10 (2) ▸"). Opening a future screen shows a "prep" tag. The app now opens on today's first screen.

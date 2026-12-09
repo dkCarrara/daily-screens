@@ -116,7 +116,10 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <div class="row"><div style="flex:1"><label>First check each morning</label><input type="time" id="at0" value="${esc(a.time)}"></div><div style="flex:1"><label>Checks per day</label><select id="an0">${[2,3,4,5].map(n=>`<option ${a.n===n?'selected':''} value="${n}">${n}</option>`).join('')}</select></div></div>
   <div class="help" id="autoprev"></div>
   <ul class="check"><li>Each check lands a <b>random 0 to 10 minutes after</b> the set time, different every day, so it never hits at the same second.</li><li>It reads at most one list page per client, plus each new candidate once. That's less than you'd click by hand.</li><li>Weekdays only. It needs the app running and your laptop awake. If the laptop was asleep, it checks when it wakes.</li><li>It opens the Robot Chrome window itself if it's closed. If a sign-in has expired, it tells you.</li></ul>
-  <label><input type="checkbox" id="aon" ${a.off?'':'checked'}> Check automatically</label>${errBox()}
+  <label><input type="checkbox" id="aon" ${a.off?'':'checked'}> Check for my screens automatically</label>
+  <h3 style="margin:22px 0 4px">After each call</h3><p class="muted" style="margin:0 0 8px">About 10 minutes after a call ends, Daily Screens can have your feedback waiting. Nothing is sent anywhere. You review it first. It uses a little of your Claude plan for each screen.</p>
+  <label><input type="checkbox" id="af" ${a.nofetch?'':'checked'}> Fetch my transcript from ${esc(S.me.noteTakerName&&S.me.noteTakerName!=='I paste them in'?S.me.noteTakerName:'my note-taker')}</label>
+  <label><input type="checkbox" id="ad" ${a.nodraft?'':'checked'}> Draft my feedback for me to review</label>${errBox()}
   <div class="actions"><button id="back">Back</button><button class="primary grow" id="next">Save</button></div>`;},
  done(){return `${crumb()}<h1>You're set up.</h1><p class="lead">Here's what's on this laptop now:</p>
   <ul class="check"><li>You: ${esc(S.me.recruiter||'—')}</li>${S.client?`<li>Client: ${esc(S.client.name)}</li>`:''}${S.job?`<li>Job: ${esc(S.job.role)}</li>`:''}${S.script?'<li>Interview script</li>':''}${S.format?'<li>Feedback form questions</li>':''}${S.screen?'<li>First screen: '+esc(S.screen)+'</li>':''}</ul>
@@ -151,7 +154,7 @@ function bind(){
  if(step==='screen'){b('skipsc',()=>after(8));next(async()=>{await api('/api/setup/candidate',{client:S.client.name,role:S.job.role,name:val('an'),time:val('at'),company:val('ac'),city:val('ay'),resume:val('ar')});S.screen=val('an');after(8);});}
  if(step==='record'){b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}}); next(async()=>go(9));}
  if(step==='auto'){const upd=()=>{const t=autoTimes($('#at0').value||'07:00',+$('#an0').value);$('#autoprev').innerHTML='Checks at about <b>'+t.map(fmt12).join(', ')+'</b>.';};upd();$('#at0').oninput=upd;$('#an0').onchange=upd;
-   next(async()=>{const t0=$('#at0').value||'07:00',n=+$('#an0').value,on=$('#aon').checked;await api('/api/autopull',{enabled:on,times:autoTimes(t0,n),weekdaysOnly:true});S.auto={time:t0,n,off:!on};go(10);});}
+   next(async()=>{const t0=$('#at0').value||'07:00',n=+$('#an0').value,on=$('#aon').checked;const fetchOn=$('#af').checked,draftOn=$('#ad').checked&&fetchOn;await api('/api/autopull',{enabled:on,times:autoTimes(t0,n),weekdaysOnly:true,afterCall:{fetch:fetchOn,draft:draftOn}});S.auto={time:t0,n,off:!on,nofetch:!fetchOn,nodraft:!draftOn};go(10);});}
  if(step==='done'){
   b('addmore',()=>{S.client=S.client;go(2);});
   b('finish',()=>run(async()=>{if($('#clr')?.checked)await api('/api/setup/clear-sample',{});await api('/api/setup/finish',{});location.href='/';}));

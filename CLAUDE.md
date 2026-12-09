@@ -135,6 +135,15 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
 - To change it later (for example "make my morning check 6:30"), call `POST /api/autopull` again. `GET /api/autopull` shows the settings,
   the last result and the next run. Keep the minimum spacing and the daily cap; don't add faster or extra checks.
 
+## After each call: transcript and draft, automatically
+- About 10 minutes after a screen's call ends (its end time, else start + 45 minutes), the app looks for the transcript in the user's note-taker
+  and, if it finds it, drafts the feedback for them to **review**. It never touches Ashby and sends nothing anywhere. It only looks at today and yesterday,
+  tries at most 6 times 10 minutes apart, handles at most 3 screens per pass, and skips sample screens and screens that already have a write-up.
+- Ask during setup (it's two checkboxes in the setup page): "Fetch my transcript after each call?" and "Draft my feedback for me to review?"
+  Save with `POST /api/autopull {"afterCall": {"fetch": true, "draft": true}}`. Warn them it uses a little of their Claude plan per screen.
+- It needs the note-taker connector (see "Getting today's screens and transcripts working") and a feedback prompt for the client and job.
+  If either is missing, the screen says so in plain words. If it can't find a transcript it says so and keeps trying a few more times, then stops.
+
 ## Testing without touching anyone's Ashby
 - When you start a throwaway copy of the app to test (with fake clients), **always set `DAILY_SCREENS_SCHEDULER=off`**, or its auto-check can run
   and try to open Chrome. The scheduler also never reopens Robot Chrome for a client that was never connected, but don't rely on that.

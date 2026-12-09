@@ -66,6 +66,10 @@ Later, **Clients & jobs** (top bar) is where settings live. Each client has its 
 
 Local data lives on one laptop. For Carrara recruiters, the app can also save every write-up to **Carrara's own Ashby** as a **note** on the candidate, so the team has a durable, searchable record. When Today is pulled from a client's Ashby (or you add a screen by hand), the candidate is added to Carrara's Ashby right away with their LinkedIn, email and a résumé note. After the call, the **write-up** goes in as a note. This is separate from the client's feedback form, which is filled in the client's own Ashby. You preview and confirm every save, and nothing is sent automatically. Set it up from **Carrara Ashby** in the top bar; Claude Code can walk you through it. Not at Carrara? Click "Not at Carrara" on the reminder bar to hide it.
 
+## After each call, the feedback is waiting
+
+About 10 minutes after a call ends, Daily Screens fetches your transcript from your note-taker (such as Granola) and drafts your feedback in your format, so it's waiting for you to review. It never touches Ashby and sends nothing anywhere. You choose during setup whether it fetches, and whether it also drafts, because each draft uses a little of your Claude plan. It only handles today and yesterday, tries a few times, and tells you plainly if it can't find the transcript or if a feedback prompt is missing. It needs the app running.
+
 ## Calendar and Screen-a-lytics
 
 The **Calendar** tab shows every screen on one page: a **Week**, **Month** or **All** view, past and upcoming, color-coded by client. Click a screen to open it. Add a screen for any day with **+ Add**. The numbers (**Screen-a-lytics**) come only from the app's own saved data, never from Ashby, and they add up:

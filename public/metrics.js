@@ -45,3 +45,11 @@ export function dayLabel(s,today){
 }
 export const timeMinutes=t=>{const m=String(t||'').match(/(\d{1,2}):(\d{2})\s*([AP]M)?/i);if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]||''))h+=12;else if(!m[3]&&+m[1]===12)h=12;return h*60+ +m[2];};
 export const sortScreens=list=>[...list].sort((a,b)=>a.date.localeCompare(b.date)||timeMinutes(a.time)-timeMinutes(b.time)||a.name.localeCompare(b.name));
+
+/* When a call ends: the real end time if we have it, else start + 45 minutes. null = can't tell. */
+export function endsAt(c){
+ if(c.end){const d=new Date(c.end);if(!isNaN(d))return d;}
+ const date=c.live&&c.screenDate?c.screenDate:null;if(!date)return null;
+ const t=timeMinutes(String(c.time||c.timeRange||'').replace(/\s*[–-].*$/,''));if(t===9999)return null;
+ const [y,mo,d]=date.split('-').map(Number);return new Date(y,mo-1,d,0,t+45);
+}
