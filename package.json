@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "autostart": "node scripts/autostart.mjs"
+    "autostart": "node scripts/autostart.mjs",
+    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.65.2"
@@ -18,5 +19,5 @@
   "engines": {
     "node": ">=20"
   },
-  "version": "0.1.2"
+  "version": "0.2.0"
 }

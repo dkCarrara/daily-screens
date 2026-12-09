@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+- **Calendar tab** with **Screen-a-lytics**: a Week / Month / All view of every screen (past, today, upcoming) with simple numbers that add up. Numbers come only from the app's own saved data. Add a screen for any day from the calendar.
+- **Left side, calmer:** today's screens show as full cards; tomorrow, later days and earlier days fold into one line each ("Tomorrow · Thu Dec 10 (2) ▸"). Opening a future screen shows a "prep" tag. The app now opens on today's first screen.
+- Safety: the auto-check only reopens Robot Chrome for a client you have connected before, never for one that was never set up. `DAILY_SCREENS_SCHEDULER=off` turns the scheduler off (for tests and demos).
+- Carrara Ashby (connector) save: tool-agnostic instructions, and it only reuses an existing candidate when name AND email/LinkedIn agree. It never creates a job or application.
+- Tests: `npm test` (Screen-a-lytics numbers, scheduling).
+
 ## 0.1.2
 - Write up tab: Edit, Copy and Mark final now appear both above and below the feedback.
 

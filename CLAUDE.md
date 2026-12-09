@@ -135,6 +135,12 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
 - To change it later (for example "make my morning check 6:30"), call `POST /api/autopull` again. `GET /api/autopull` shows the settings,
   the last result and the next run. Keep the minimum spacing and the daily cap; don't add faster or extra checks.
 
+## Testing without touching anyone's Ashby
+- When you start a throwaway copy of the app to test (with fake clients), **always set `DAILY_SCREENS_SCHEDULER=off`**, or its auto-check can run
+  and try to open Chrome. The scheduler also never reopens Robot Chrome for a client that was never connected, but don't rely on that.
+- `npm test` runs the offline checks (the Screen-a-lytics numbers and the scheduling). Add tests there rather than testing against real Ashby.
+- The Calendar tab and its numbers are read only from the app's own data (`/api/calendar`). Never read Ashby to compute them.
+
 ## Be a quiet visitor to Ashby (important)
 - The user's Ashby logins belong to their clients. Automated-looking traffic could get an account flagged, which could cost them
   the client. **Treat every page load against a client's Ashby as expensive.**

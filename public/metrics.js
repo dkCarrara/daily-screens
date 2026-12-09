@@ -1,0 +1,47 @@
+/* Simple, honest numbers for the Calendar tab. One file, used by the browser and by the tests.
+   A "screen" here is { id, name, client, role, date:'YYYY-MM-DD', time, status, hasTranscript, hasWriteup }.
+   status is one of: Scheduled, Screened, Drafted, In Ashby. */
+export const isHeld=s=>s.status!=='Scheduled'||!!s.hasWriteup||!!s.hasTranscript; // it happened if you've marked it or have a transcript/write-up
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+
+export function summarize(screens,{from=null,to=null,today}){
+ const rows=screens.filter(s=>(!from||s.date>=from)&&(!to||s.date<=to));
+ const held=rows.filter(isHeld);
+ const out={
+  total:rows.length,
+  held:held.length,
+  ahead:rows.filter(s=>!isHeld(s)&&s.date>=today).length,        // still to come (today or later)
+  unmarked:rows.filter(s=>!isHeld(s)&&s.date<today).length,       // date has passed, never marked screened
+  written:held.filter(s=>s.hasWriteup).length,
+  inAshby:held.filter(s=>s.status==='In Ashby').length,
+  needWriteup:held.filter(s=>!s.hasWriteup).length,               // happened, no feedback drafted yet
+  toSubmit:held.filter(s=>s.hasWriteup&&s.status!=='In Ashby').length, // drafted, not marked submitted in Ashby yet
+ };
+ out.writtenPct=pct(out.written,out.held);
+ out.inAshbyPct=pct(out.inAshby,out.held);
+ const byClient=new Map(),byDay=new Map();
+ for(const s of rows){
+  const c=byClient.get(s.client)||{client:s.client,total:0,held:0,written:0,inAshby:0};
+  c.total++;if(isHeld(s)){c.held++;if(s.hasWriteup)c.written++;if(s.status==='In Ashby')c.inAshby++;}byClient.set(s.client,c);
+  const d=byDay.get(s.date)||{date:s.date,total:0,held:0};d.total++;if(isHeld(s))d.held++;byDay.set(s.date,d);
+ }
+ out.byClient=[...byClient.values()].sort((a,b)=>b.total-a.total||a.client.localeCompare(b.client));
+ out.byDay=[...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ return out;
+}
+
+/* ---- dates (local, no time-zone surprises) ---- */
+export const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+export const fmtDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+export const addDays=(s,n)=>{const d=parseDate(s);d.setDate(d.getDate()+n);return fmtDate(d);};
+export const weekStart=s=>{const d=parseDate(s);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return fmtDate(d);}; // Monday
+export const monthStart=s=>s.slice(0,8)+'01';
+export const monthEnd=s=>{const d=parseDate(monthStart(s));d.setMonth(d.getMonth()+1);d.setDate(0);return fmtDate(d);};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+export const shortDate=s=>{const d=parseDate(s);return `${WD[d.getDay()]} ${MO[d.getMonth()]} ${d.getDate()}`;};
+export function dayLabel(s,today){
+ if(s===today)return 'Today';if(s===addDays(today,1))return 'Tomorrow · '+shortDate(s);if(s===addDays(today,-1))return 'Yesterday · '+shortDate(s);
+ return shortDate(s);
+}
+export const timeMinutes=t=>{const m=String(t||'').match(/(\d{1,2}):(\d{2})\s*([AP]M)?/i);if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]||''))h+=12;else if(!m[3]&&+m[1]===12)h=12;return h*60+ +m[2];};
+export const sortScreens=list=>[...list].sort((a,b)=>a.date.localeCompare(b.date)||timeMinutes(a.time)-timeMinutes(b.time)||a.name.localeCompare(b.name));

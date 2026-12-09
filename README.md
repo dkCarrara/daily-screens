@@ -66,6 +66,19 @@ Later, **Clients & jobs** (top bar) is where settings live. Each client has its 
 
 Local data lives on one laptop. For Carrara recruiters, the app can also save every write-up to **Carrara's own Ashby** as a **note** on the candidate, so the team has a durable, searchable record. When Today is pulled from a client's Ashby (or you add a screen by hand), the candidate is added to Carrara's Ashby right away with their LinkedIn, email and a résumé note. After the call, the **write-up** goes in as a note. This is separate from the client's feedback form, which is filled in the client's own Ashby. You preview and confirm every save, and nothing is sent automatically. Set it up from **Carrara Ashby** in the top bar; Claude Code can walk you through it. Not at Carrara? Click "Not at Carrara" on the reminder bar to hide it.
 
+## Calendar and Screen-a-lytics
+
+The **Calendar** tab shows every screen on one page: a **Week**, **Month** or **All** view, past and upcoming, color-coded by client. Click a screen to open it. Add a screen for any day with **+ Add**. The numbers (**Screen-a-lytics**) come only from the app's own saved data, never from Ashby, and they add up:
+
+| Number | What it counts |
+| --- | --- |
+| **Screens held** | Screens that happened: marked screened, or they have a transcript or a write-up. |
+| **Still ahead** | Scheduled for today or later, not held yet. |
+| **Written up** | Of the screens held, how many have a feedback write-up (a % and "n of m"). |
+| **In Ashby** | Of the screens held, how many you've marked as in Ashby. |
+
+Under them: what's waiting on you (needs a write-up, drafted but not in Ashby yet, past screens never marked) and a by-client breakdown. Held + still ahead + past-not-marked always equals the total.
+
 ## Automatic morning checks
 
 During setup you pick when the app should check for your screens, for example **7:00 AM**, and how many times a day (default 4, spread out). It reads each Ashby client's Upcoming page by itself so your screens and résumés are ready before you ask. A check runs a **random 0 to 10 minutes after** its set time, different every day, on weekdays. Checks after 3 PM also read Tomorrow. It reads one list page per client plus each new candidate once, which is less than you'd click by hand.

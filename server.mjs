@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
 import {startScheduler} from './lib/scheduler.mjs';
-import {ensureData,getDay,getCandidate,readJSON,mutate,updateCandidate,getConfig,publicConfig,prompts,jobs} from './lib/store.mjs';
+import {ensureData,allScreens,dateToday,getDay,getCandidate,readJSON,mutate,updateCandidate,getConfig,publicConfig,prompts,jobs} from './lib/store.mjs';
 import {runClaude} from './lib/claude.mjs';
 import {buildWritePrompt,HOUSE_RULES} from './lib/writeup.mjs';
 import {fetchTranscript} from './lib/notetaker.mjs';
@@ -23,6 +23,7 @@ const busyWrites=new Set();
 async function api(req,res,path,clientRoutes){const method=req.method;const b=method==='POST'?await body(req):{};if(!b||typeof b!=='object'||Array.isArray(b))bad('Send a JSON object.');
  const extra=await clientRoutes(method,path,b);if(extra!==undefined)return json(res,extra);
  if(path==='/api/day'&&method==='GET')return json(res,await getDay());
+ if(path==='/api/calendar'&&method==='GET')return json(res,{today:dateToday(),screens:await allScreens()});
  if(path==='/api/jobs'&&method==='GET')return json(res,{jobs:await jobs()});
  if(path==='/api/clients'&&method==='GET')return json(res,await readJSON('clients.json'));
  if(path==='/api/prompts'&&method==='GET'){
@@ -69,7 +70,7 @@ export function createHandler({clientRoutes=createClientRoutes(),setupRoutes=cre
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
  try{if(![`localhost:${PORT}`,`127.0.0.1:${PORT}`].includes(req.headers.host))bad(`Use http://localhost:${PORT}.`,403);if(req.headers.origin&&![`http://localhost:${PORT}`,`http://127.0.0.1:${PORT}`].includes(req.headers.origin))bad('This request must come from the local app.',403);
  const path=decodeURIComponent(new URL(req.url,`http://localhost:${PORT}`).pathname);if(path.startsWith('/api/setup')||path==='/api/autopull'){const setup=await setupRoutes(req.method,path,req.method==='POST'?await body(req):{});return json(res,setup);}if(path.startsWith('/api/'))return await api(req,res,path,clientRoutes);
- if(!['GET','HEAD'].includes(req.method))bad('Method not allowed.',405);if(path==='/'&&!new URL(req.url,`http://localhost:${PORT}`).search&&!process.env.HOME_PAGE&&!(await getConfig()).setupDone){res.writeHead(302,{Location:'/setup'});return res.end();}const bareHome=path==='/'&&!new URL(req.url,`http://localhost:${PORT}`).search&&process.env.HOME_PAGE==='present';const file=resolve(PUBLIC,'.'+(bareHome?'/present.html':path==='/'?'/index.html':path==='/present'?'/present.html':path==='/setup'?'/setup.html':path));if(!file.startsWith(PUBLIC+sep))bad('File not found.',404);const data=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(req.method==='HEAD'?undefined:data);
+ if(!['GET','HEAD'].includes(req.method))bad('Method not allowed.',405);if(path==='/'&&!new URL(req.url,`http://localhost:${PORT}`).search&&!process.env.HOME_PAGE&&!(await getConfig()).setupDone){res.writeHead(302,{Location:'/setup'});return res.end();}const bareHome=path==='/'&&!new URL(req.url,`http://localhost:${PORT}`).search&&process.env.HOME_PAGE==='present';const file=resolve(PUBLIC,'.'+(bareHome?'/present.html':path==='/'?'/index.html':path==='/present'?'/present.html':path==='/setup'?'/setup.html':path==='/calendar'?'/calendar.html':path));if(!file.startsWith(PUBLIC+sep))bad('File not found.',404);const data=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(req.method==='HEAD'?undefined:data);
  }catch(e){const status=e.status|| (e.code==='ENOENT'?404:500);json(res,{error:e.code==='ENOENT'?'File not found.':e.code?'The local request failed. Check your settings and try again.':e.message||'The request failed.'},status);}
 };}
 export const server=http.createServer(createHandler());
