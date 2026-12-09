@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+- Write up tab: a clear "Screen complete" banner when the feedback is drafted (with a progress path and a little confetti the moment it's written), and the feedback shown as a readable document with color-coded notes instead of a text box. Edit, Copy and "Write it again" are one click away. Other states: "Bring in the conversation", "Ready to write them up", "Writing…".
+- The Carrara reminder and the auto-check line stay hidden while you're looking at sample data.
+
 ## 0.1.0 (early test release)
 - Flipbook before the call (your script + the candidate's résumé), write-up after, and one-click fill of the client's Ashby feedback form (never submits).
 - Get started wizard, or tell Claude Code and it sets everything up. Clients & jobs pages. Sample data you can remove in one click.

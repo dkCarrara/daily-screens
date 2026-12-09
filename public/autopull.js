@@ -2,6 +2,7 @@
 (async()=>{
  if(/[?&]embed=1/.test(location.search))return;
  try{
+  if((await (await fetch('/api/setup')).json()).hasSample)return; // sample data: the setup wizard comes first
   const st=await (await fetch('/api/autopull')).json();if(!st.config.enabled)return;
   const t=iso=>new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   const bar=document.createElement('div');bar.className='auto-bar';
