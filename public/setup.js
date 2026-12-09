@@ -140,7 +140,7 @@ function render(){nav();$('#card').innerHTML=`<div class="card">${S.i===-2?pages
 
 /* ───────── Clients & jobs (settings) ───────── */
 async function showManage(){
- S.edit=true;clearInterval(S.pollTimer);S.i=-1;$('#steps').innerHTML='<div class="on"><b>⚙</b>Clients &amp; jobs</div><div><a href="/" style="color:inherit">← Back to my day</a></div>';
+ S.edit=true;clearInterval(S.pollTimer);S.i=-1;$('#steps').innerHTML='<div class="on"><b>⚙</b>Clients &amp; jobs</div><div><a href="/" style="color:inherit">← Back to my day</a></div><div><a href="/setup" style="color:inherit">★ Run the setup wizard</a></div>';
  $('#skip').hidden=false;
  $('#card').innerHTML='<div class="card"><p class="lead">Loading…</p></div>';
  const [clients,{jobs},{scripts},{prompts}]=await Promise.all([api('/api/clients'),api('/api/jobs'),api('/api/scripts'),api('/api/prompts')]);

@@ -70,3 +70,5 @@ nav a.navlink{display:inline-block;color:#c2bfb9;border-radius:6px;padding:13px 
 
 .sample-bar{display:flex;align-items:center;gap:18px;background:#fff4e0;border-bottom:1px solid #f0d9a8;color:#5a4410;padding:9px 28px;font-size:14px}
 .sample-bar span{flex:1}.sample-bar button{background:#fff;border:1px solid #c9a24a;color:#5a4410;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer}
+
+.sample-bar a.sample-cta{background:#5a4410;color:#fff;border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
