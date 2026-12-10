@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.mjs",
     "autostart": "node scripts/autostart.mjs",
-    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs test/after-call.test.mjs test/demo.test.mjs",
+    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs test/after-call.test.mjs test/demo.test.mjs test/data.test.mjs",
     "demo": "node scripts/build-demo.mjs"
   },
   "dependencies": {
@@ -20,5 +20,5 @@
   "engines": {
     "node": ">=20"
   },
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+- Fix: after you remove the sample data, restarting the app no longer puts it back. The sample is seeded once on a fresh install, and after that `data/` is yours.
+- `public/brands/` (client logos) is git-ignored.
+
 ## 0.3.1
 - **Live demo.** `npm run demo` builds `demo-site/`: the real pages with a pretend server that runs in the browser, filled with made-up people (a week of screens, so the Calendar and Screen-a-lytics have something to show). Nothing is saved or sent anywhere except the visitor's own browser; "Reset demo" puts it back. `vercel.json` makes importing the repo into Vercel a one-click deploy.
 
