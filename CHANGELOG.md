@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- If the tab the app is reading with gets closed (by Chrome or by the page), it opens a fresh one and tries that page once more, and logs which page it was (no names or IDs). Before, the retry reused the closed tab and failed the same way.
+
 ## 0.4.0
 - **Robot Chrome repairs itself.** If a client's Robot Chrome is running with every window closed, the app now opens a window on that client's Ashby and carries on, instead of failing with "Could not reach Robot Chrome". **Connect Ashby** does the same. The error, when it still can't, says exactly what to click.
 - **Remove a client.** Each client's page has a **Remove [client]…** link. It shows what would go (jobs, scripts, feedback prompts), keeps the screens and write-ups you've saved, and keeps a copy of what it removed in `data/removed/`. It never touches the client's Ashby. Carrara can't be removed.
