@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4
+- `npm run autostart` (Mac): the login item now carries your normal PATH, so the app can find `claude` (for drafts and transcripts) and other tools when it starts at login.
+
 ## 0.3.3
 - The auto-check skips a client you haven't connected, quietly: no error, no notification.
 
