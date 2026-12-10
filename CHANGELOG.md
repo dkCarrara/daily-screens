@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.4
+- **Fix: Granola (and the Carrara Ashby connector) never loaded.** Claude Code only loads connector tools through its tool search, and the app had switched that off, so transcripts came back empty. It stays on now, for connector calls only.
+
 ## 0.5.3
 - **Scripts look good when pasted as they are.** The flipbook now shows tables, notes (`>`), sub-headings (`###`), numbered lists, *italics* and **bold** nicely, and drops the leading `1.` from section names. The setup page says to paste your script as is.
 
