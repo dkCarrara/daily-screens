@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- When Claude Code isn't signed in (or its sign-in expired), every Claude step now says so in plain words with the exact steps (open Terminal, type claude, type /login), instead of "Claude failed". It never echoes the CLI's own text. A new check (`/api/setup/check-claude`) lets Settings test it on demand.
+
 ## 0.4.1
 - If the tab the app is reading with gets closed (by Chrome or by the page), it opens a fresh one and tries that page once more, and logs which page it was (no names or IDs). Before, the retry reused the closed tab and failed the same way.
 
