@@ -81,6 +81,11 @@
    const id=slug(name)+'-'+Math.random().toString(36).slice(2,6);const k=`${c.key}-${slug(role)}`;
    S.candidates.push({id,name,firstName:parts[0],lastInitial:(parts.at(-1)||'')[0]||'',time:String(b.time||'—').slice(0,20),timeRange:String(b.time||'').slice(0,40),title:role,company:String(b.company||''),recentCompany:String(b.company||''),city:String(b.city||''),location:String(b.city||''),email:null,phone:null,source:'Added by hand',linkedin:null,linkedinSource:'resume',ashby:null,summary:'',experience:[],education:[],skills:[],extra:String(b.resume||''),role,scriptSlug:k,promptSlug:k,briefingUrl:'https://app.ashbyhq.com/interview-briefings/demo',client:c.name,interview:'Initial Phone Screen',screenDate:/^\d{4}-\d{2}-\d{2}$/.test(b.date||'')?b.date:today(),live:true,status:'Scheduled',transcript:'',writeup:'',checklist:{}});
    save();return [200,{id}];}
+  if(q==='setup/check-claude')return [200,{ok:true}];
+  if(q==='setup/remove-client'){const c=S.clients.find(x=>x.name===b.client||x.key===b.client);if(!c||c.key==='carrara')return err('Choose a client.');
+   const counts={jobs:S.jobs.filter(j=>j.client===c.name).length,scripts:S.scripts.filter(x=>x.client===c.name).length,prompts:S.prompts.filter(p=>p.client===c.name).length,screensKept:S.candidates.filter(x=>x.client===c.name).length};
+   if(b.confirm!==true)return [200,{needsConfirm:true,client:c.name,...counts}];
+   S.clients=S.clients.filter(x=>x.key!==c.key);S.jobs=S.jobs.filter(j=>j.client!==c.name);S.scripts=S.scripts.filter(x=>x.client!==c.name);S.prompts=S.prompts.filter(p=>p.client!==c.name);save();return [200,{ok:true,removed:c.name,...counts}];}
   if(q==='setup/read-form')return [200,{titles:D.headings,count:D.headings.length}];
   if(q==='setup/clear-sample'){S.clients=S.clients.filter(c=>!c.sample);S.jobs=S.jobs.filter(j=>S.clients.some(c=>c.name===j.client));S.prompts=S.prompts.filter(p=>S.clients.some(c=>c.name===p.client));S.scripts=S.scripts.filter(s=>S.clients.some(c=>c.name===s.client));S.candidates=S.candidates.filter(c=>!c.sampleCandidate);save();return [200,{ok:true}];}
   if(q==='setup/finish'||q==='setup/reopen'){save();return [200,{ok:true}];}

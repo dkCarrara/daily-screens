@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+- **A calmer Settings page** (was "Clients & jobs"). One clear **next step** at the top, then a short **"Is everything working?"** checklist: Claude Code, each client's Ashby, automatic checks, after-each-call, and the Carrara Ashby record. Every row has a plain **What's this?**, a green/orange status, and a button that fixes it. Your clients and jobs sit below, one client at a time.
+- The confusing "Ashby connector" and "API key" cards are gone from client pages. The Ashby connector reaches your company's own Ashby, so it only appears for the Carrara record. The Carrara Ashby page now says "Carrara's own Ashby, not a client's".
+- **Check Claude Code** button: tests your Claude sign-in and, if it needs signing in, shows the exact steps.
+- Turn automatic checks, transcript fetching and drafting on or off, and change check times, right in Settings. Change a client's color or logo there too.
+
 ## 0.4.2
 - When Claude Code isn't signed in (or its sign-in expired), every Claude step now says so in plain words with the exact steps (open Terminal, type claude, type /login), instead of "Claude failed". It never echoes the CLI's own text. A new check (`/api/setup/check-claude`) lets Settings test it on demand.
 
@@ -44,7 +50,7 @@
 
 ## 0.1.0 (early test release)
 - Flipbook before the call (your script + the candidate's résumé), write-up after, and one-click fill of the client's Ashby feedback form (never submits).
-- Get started wizard, or tell Claude Code and it sets everything up. Clients & jobs pages. Sample data you can remove in one click.
+- Get started wizard, or tell Claude Code and it sets everything up. Settings pages. Sample data you can remove in one click.
 - Pulls today's (and, after 3 PM, tomorrow's) screens from each Ashby client's Upcoming page. Automatic checks a few times a day at times you pick, with a random 0 to 10 minute offset, weekdays only.
 - Keeps a record in Carrara's Ashby: candidates added when pulled, write-ups saved as notes after you confirm.
 - Your data lives in `data/` (git-ignored). Updates with `git pull` never touch it.

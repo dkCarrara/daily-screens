@@ -10,7 +10,7 @@ Thanks for trying this. You're among the first, so some things will be rough. Th
 
 ## The order to try things (stop and tell us if something fails)
 1. **Install.** Paste the install prompt into Claude Code. Note anything confusing. *Expect:* it picks a free port, starts the app, opens the Get started page.
-2. **Look around the sample.** Choose "Look at the sample first". Click both candidates, the flipbook, Write up, and Clients & jobs. Then **Remove sample data** (or run the setup wizard).
+2. **Look around the sample.** Choose "Look at the sample first". Click both candidates, the flipbook, Write up, and Settings. Then **Remove sample data** (or run the setup wizard).
 3. **Set up one real client.** Use the short form or tell Claude Code. Connect that client's Ashby in the Robot Chrome window. *Check:* the client's color shows, and the Ashby connection says Connected.
 4. **Add your job, script and feedback questions.** Try **Read the questions from Ashby** with a real feedback form open. *Check:* the question titles match the form.
 5. **Get today's screens** (try including tomorrow). *Check against Ashby:* the same people, the right times, the right résumé, the LinkedIn link. If a screen is missing, tell us what Ashby shows under Upcoming.
@@ -24,7 +24,7 @@ Thanks for trying this. You're among the first, so some things will be rough. Th
 ## What to report
 Please send, for each problem:
 - Which step above, what you did, what you expected, what happened.
-- A screenshot with candidate names hidden. The version (shown on **Clients & jobs**, bottom of the left side).
+- A screenshot with candidate names hidden. The version (shown on **Settings**, bottom of the left side).
 - Anything the app showed in red. If it won't start, the last lines of `data/server.log` (if you turned on auto-start) or the terminal window.
 
 Also tell us what **confused** you even if it worked, and anything you'd change about the order of setup.

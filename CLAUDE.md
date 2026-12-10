@@ -15,7 +15,7 @@ local apps, so explain plainly and do the work for them.
 ## First run and settings
 - On first run the app opens a **Get started** wizard at `/setup` (you: name, client, connect their Ashby, job, script, feedback
   form questions, first screen). Walk the user through it; offer to do any step for them.
-- **Clients & jobs** (top bar) is where settings live: each client has its own page (color, Ashby connection) and each job sits
+- **Settings** (top bar) is where settings live: each client has its own page (color, Ashby connection) and each job sits
   under its client (script, feedback form questions). Robot Chrome is set up there with **Connect Ashby**, not from the top bar.
 - If the user asks you to connect a client's Ashby: `POST /api/window/<client-key>/open` on the running app opens Robot Chrome
   (a separate Chrome window). They sign in to that client's Ashby themselves. Never type their password.
@@ -32,7 +32,7 @@ local apps, so explain plainly and do the work for them.
   - `/api/setup/clear-sample` removes the made-up sample data (the Pied Piper client, its job, script, prompt and the two sample candidates; anything the user added stays). The app also shows a "Remove sample data" bar and button. If the user says "delete the sample data", call this, `/api/setup/finish` marks setup done.
   The app reads its files on every request, so changes show up when the user refreshes. No restart needed.
 - If the user pastes their client, job, script and form questions into Claude Code, do all of it through these calls, then tell
-  them what you created and to click **Connect Ashby** on the Clients & jobs page.
+  them what you created and to click **Connect Ashby** on the Settings page.
 
 ## Finding a client's logo and color
 - When you add a client, find its logo and brand color yourself. Don't ask the user for them.
@@ -55,7 +55,7 @@ Two different things, with different needs. Explain them plainly and do the chec
   marked "no résumé on file". The script is matched by client + role, and [name], [company] and [city] fill in per candidate.
 - So it sees whatever **that client's Ashby shows the signed-in user** under Upcoming. A calendar (including Reclaim-copied events on a
   Carrara calendar) is not read. If a screen isn't in the client's Upcoming, add it by hand.
-- It needs the client's Ashby connected in Robot Chrome (Clients & jobs → the client → **Connect Ashby**, then they sign in) and the
+- It needs the client's Ashby connected in Robot Chrome (Settings → the client → **Connect Ashby**, then they sign in) and the
   user's Claude Code signed in. That's all.
 - If it fails: check Robot Chrome is open and signed in (`GET /api/window/<client-key>`), and that Claude Code works (`claude -p "hi"`).
 - It only works for Ashby clients. Other ATSs: see "Other applicant tracking systems". Adding a screen by hand always works.
@@ -84,17 +84,18 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
   then do one preview save together so they see exactly what goes in as a note. Never send without their confirmation.
 - Until it's on, the app shows a "Strongly recommended" bar at the top. Someone outside Carrara can click "Not at Carrara" to hide it.
 
-## Fill methods (how feedback gets into a client's Ashby)
-- **Today there is one: Robot Chrome (Playwright).** A second Chrome window driven by Playwright, signed in with the user's own login.
-  It needs nothing from the client. It never submits; the user reviews and submits.
-- **Ashby connector (MCP)** and a **client Ashby API key** are shown in the app as "Not built". The connector reaches the user's *own*
-  Ashby, usually not the client's. Ashby's API may submit instead of leaving a draft. If a user asks for one, check it can keep every
-  safety rule (never submit for them, never fill scores or the overall recommendation, never overwrite a filled field) and say plainly
-  if it can't. Keys are pasted into the app's own settings page by the user, never into chat.
-- The app's Fill button is labeled with the method in use ("Fill with Robot Chrome"). Keep it that way if you add methods.
+## How feedback gets into a client's Ashby
+- **One way is built: Robot Chrome (Playwright).** A second Chrome window driven by Playwright, signed in with the user's own login. It needs
+  nothing from the client. It never submits; the user reviews and submits.
+- **Not built:** a client's own Ashby API key. The client's admin would have to create it, and Ashby's API may submit instead of leaving a draft.
+  Only add it if it can keep every safety rule (never submit for them, never fill scores or the overall recommendation, never overwrite a
+  filled field) and say plainly if it can't. Keys are pasted into the app's own settings page by the user, never into chat.
+- **The Ashby connector (MCP) is not a way to fill a client's form.** It reaches the Ashby that the user's own Claude account is connected to,
+  which is Carrara's own, so it is only for the Carrara Ashby record. Don't offer it for a client.
+- The Fill button is labeled with the method in use ("Fill with Robot Chrome"). Keep it that way.
 
 ## Other applicant tracking systems (Greenhouse, Lever, Workday, …)
-- **Auto-fill and day-fetch are built for Ashby only.** The flipbook, write-ups, Clients & jobs and copying a write-up by hand work
+- **Auto-fill and day-fetch are built for Ashby only.** The flipbook, write-ups, Settings and copying a write-up by hand work
   with any ATS. A client's `ats` field in `data/clients.json` says which system it uses (`ashby` by default).
 - If a client uses another ATS, the user needs Claude Code (you) to add support. Do it like this:
   1. Ask which ATS and which feedback form. Have them connect the client's login in Robot Chrome and open a feedback form.
@@ -132,7 +133,7 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
   `npm run autostart` turns it on, `npm run autostart off` turns it off, `npm run autostart status` shows which. Mac uses launchd. The
   Windows version uses Task Scheduler and has not been tested on a real Windows machine, so say so.
 - It opens Robot Chrome itself if it's closed. If a client's Ashby sign-in has expired it skips that client, shows the reason in the status
-  line at the top of the app, and sends a Mac notification. Fix it with Clients & jobs → **Connect Ashby**.
+  line at the top of the app, and sends a Mac notification. Fix it with Settings → **Connect Ashby**.
 - To change it later (for example "make my morning check 6:30"), call `POST /api/autopull` again. `GET /api/autopull` shows the settings,
   the last result and the next run. Keep the minimum spacing and the daily cap; don't add faster or extra checks.
 

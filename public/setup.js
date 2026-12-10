@@ -3,18 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');return j;}
 
 
-const methodPrompt=(c,m)=>`Add a ${m==='mcp'?'Claude Ashby connector (MCP)':'client Ashby API key'} fill method to Daily Screens for my client ${c.name}. Read CLAUDE.md first (the section on fill methods). Keep every safety rule: never submit for me, never fill scores or the overall recommendation, never overwrite a filled field. ${m==='api'?'Ashby\'s API may submit feedback instead of leaving a draft, so only build this if you can leave it for me to review and submit myself, and tell me plainly if you can\'t. ':''}Tell me what ${m==='mcp'?'connector access':'API key'} you need from me and where to paste it, and never ask me to paste a key into chat.`;
-const methodCards=c=>`<div class="methods"><div class="mhead">How feedback gets into ${esc(c.name)}'s Ashby</div>
- <div class="method on"><div class="mtop"><b>Robot Chrome (Playwright)</b><span class="mtag good">In use · recommended</span></div>
-  <p>A second Chrome window, driven by <b>Playwright</b> (a free browser-automation tool). You sign in with <b>your own login</b>; nothing is needed from the client's admin. It types into the form and <b>never clicks Submit</b>: you read it, then submit it yourself.</p></div>
- <div class="method off"><div class="mtop"><b>Ashby connector (MCP)</b><span class="mtag">Not built</span></div>
-  <p>Uses the Ashby connector in your Claude account. That connects to <b>your own</b> Ashby (your company's), usually not the client's, so it rarely fits a client's Ashby.</p><button type="button" class="mp" data-method="mcp">Copy prompt for Claude Code</button></div>
- <div class="method off"><div class="mtop"><b>Client's Ashby API key</b><span class="mtag">Not built</span></div>
-  <p>Needs the client's admin to create a key and give it to you. Ashby's API may <b>submit</b> feedback instead of leaving a draft, so it needs care.</p><button type="button" class="mp" data-method="api">Copy prompt for Claude Code</button></div>
-</div>`;
-const bindMethods=c=>document.querySelectorAll('.mp').forEach(b=>b.onclick=async()=>{const t=methodPrompt(c,b.dataset.method);try{await navigator.clipboard.writeText(t);b.textContent='Copied ✓';}catch{alert(t);}});
-
-
+const robotExplainer=c=>`<div class="help"><b>What is Robot Chrome?</b> A second Chrome window that only Daily Screens uses. You sign in to ${esc(c.name)}'s Ashby in it, once, with your own login. After that the app reads your screens and types your feedback into the form. It <b>never clicks Submit</b> and never touches your regular Chrome.</div>`;
 const recordPrompt=`Set up Carrara Ashby saving in Daily Screens for me. Read CLAUDE.md first (the Carrara Ashby section). Check whether my Claude account has the Ashby connector for Carrara's Ashby and set the connector name in the app, or have me paste an API key into the Carrara Ashby page myself (never into chat). Then turn the switch on, run Test connection, and do one preview of a save with me so I can see what goes in as a note. Never send anything I haven't confirmed.`;
 
 const autoTimes=(t0,n)=>{const [h,m]=t0.split(':').map(Number);const start=h*60+m,gap=Math.max(60,Math.min(180,Math.floor(540/Math.max(1,n-1))));return Array.from({length:n},(_,k)=>start+k*gap).filter(x=>x<1440).map(x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`);};
@@ -56,11 +45,11 @@ My interview script (paste it below, or say "write me a draft"):
 The Ashby feedback form questions, one per line (copy the titles from the form):
 [paste them]
 
-Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, the script and the feedback prompt. Find the client's logo and brand color yourself from their public website. If you can't find them, don't ask me: use the neutral default and tell me. Then tell me what you set up and ask me to click Connect Ashby on Clients & jobs so I can sign in to the client's Ashby myself. Don't open Ashby for me and never type a password.`;
+Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, the script and the feedback prompt. Find the client's logo and brand color yourself from their public website. If you can't find them, don't ask me: use the neutral default and tell me. Then tell me what you set up and ask me to click Connect Ashby on Settings so I can sign in to the client's Ashby myself. Don't open Ashby for me and never type a password.`;
   return `<h2>Let Claude Code set it up</h2><p class="lead">This app is just files on your laptop, so Claude Code can fill it in for you. You give it your details in plain words, it creates the client, job, script and feedback questions, and the app updates right away. No form needed.</p>
-  <ol class="try"><li><b>Open Claude Code in the Daily Screens folder.</b> <span class="muted">(If you installed with Claude Code, it's the same window.)</span></li><li><b>Copy this and paste it in.</b> Fill in the [brackets].</li><li><b>Come back and refresh this page.</b> Your client and jobs will be under <b>Clients &amp; jobs</b>.</li></ol>
+  <ol class="try"><li><b>Open Claude Code in the Daily Screens folder.</b> <span class="muted">(If you installed with Claude Code, it's the same window.)</span></li><li><b>Copy this and paste it in.</b> Fill in the [brackets].</li><li><b>Come back and refresh this page.</b> Your client and jobs will be under <b>Settings</b>.</li></ol>
   <textarea id="cp" readonly style="min-height:300px">${esc(prompt)}</textarea>
-  <div class="actions"><button id="back">Back</button><button class="primary" id="copyp">Copy this prompt</button><button class="grow" id="gomanage">Open Clients &amp; jobs</button></div>
+  <div class="actions"><button id="back">Back</button><button class="primary" id="copyp">Copy this prompt</button><button class="grow" id="gomanage">Open Settings</button></div>
   <div class="help ok"><b>Either way works, and you can mix them.</b> Start with the form, then ask Claude Code later: "add another job for [client]" or "change my script". It's your app, so it can change it however you like.</div>`;},
  you(){return `<h2>About you</h2><p class="lead">Two quick things so the write-ups sound like you.</p>
   <label>Your name <small>used as the author of write-ups</small></label><input type="text" id="rec" value="${esc(S.me.recruiter||'')}" placeholder="e.g. Jordan Lee">
@@ -78,7 +67,7 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
  ashby(){const w=S.win||{};
   if(S.client.ats&&S.client.ats!=='ashby')return `${crumb()}${where('client',S.client.name)}<h2>${esc(S.client.name)} uses ${esc(S.client.ats)}</h2><p class="lead">Auto-fill is built for <b>Ashby</b>, so it won't fill ${esc(S.client.ats)} forms yet. Everything else works now: your flipbook, the draft write-up, and copying the write-up in by hand.</p><div class="help"><b>Want auto-fill for ${esc(S.client.ats)}?</b> That takes <b>Claude Code</b>: it looks at the form and adds support to this app. It's a small job. Here's what to say:</div><textarea id="atsp" readonly style="min-height:130px">${esc(atsPrompt())}</textarea><div class="actions"><button id="back">Back</button><button id="copyats">Copy this prompt</button><button class="primary grow" id="next">Next: add a job</button></div>`;
   return `${crumb()}${where('client',S.client.name)}<h2>Connect ${esc(S.client.name)}'s Ashby</h2>
-  <p class="lead">Here are the ways feedback can get into their Ashby, and which one this app uses.</p>${methodCards(S.client)}<h3 style="margin:22px 0 6px">Set up Robot Chrome (Playwright)</h3><ol class="try"><li><b>Open Robot Chrome.</b> <button id="open" ${S.busy?'disabled':''}>Open Robot Chrome</button></li>
+  <p class="lead">Daily Screens reads your screens from ${esc(S.client.name)}'s Ashby and types your feedback into its form. For that it uses a separate Chrome window. You sign in once.</p>${robotExplainer(S.client)}<ol class="try"><li><b>Open Robot Chrome.</b> <button id="open" ${S.busy?'disabled':''}>Open Robot Chrome</button></li>
   <li><b>In that window, sign in to ${esc(S.client.name)}'s Ashby</b> with the login they gave you.</li>
   <li><b>Come back here.</b> It checks for you: <span class="status ${w.signedIn?'good':''}" id="win">${w.signedIn?'✓ Signed in to Ashby':w.open?'Window open, waiting for you to sign in…':'Robot Chrome not open yet'}</span></li></ol>
   <div class="help">This needs <b>Google Chrome</b> installed. If you don't have this client's Ashby login yet, skip it for now. You can do it later from the top of the app.</div>${errBox()}
@@ -90,7 +79,7 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   ${errBox()}<div class="actions"><button id="back">Back</button><button class="primary grow" id="next">Create this job</button></div>`;},
  script(){return `${crumb()}${where('job',S.job.role)}<h2>Your interview script</h2><p class="lead">Paste the questions you ask on the call. Section headings (lines starting with <b>##</b>) become the checklist in your flipbook. Use [name], [company] and [city] where you'd say them: the app fills them in for each candidate.</p>
   <textarea id="st" placeholder="## Open&#10;&quot;Hi [name], thanks for making the time.&quot;&#10;&#10;## Question 1&#10;&quot;Tell me about…&quot;">${esc(S.script?.text||'')}</textarea>
-  <div class="help">No script yet? Skip this. You can paste one later from the Clients &amp; jobs page. Or ask Claude Code: "write me a phone-screen script for ${esc(S.job.role)}".</div>${errBox()}
+  <div class="help">No script yet? Skip this. You can paste one later from the Settings page. Or ask Claude Code: "write me a phone-screen script for ${esc(S.job.role)}".</div>${errBox()}
   <div class="actions"><button id="back">Back</button><button id="skipst">Skip for now</button><button class="primary grow" id="next">Save script</button></div>`;},
  format(){return `${crumb()}${where('job',S.job.role)}<h2>Feedback form questions</h2><p class="lead">After a call, the app drafts your write-up as <b>one answer per question on ${esc(S.client.name)}'s Ashby feedback form</b>. Tell it what those questions are, in order.</p>
   <div class="help"><b>Every client's form is different</b>, and so is every job's. So each job keeps its own list. The easy way: in the <b>Robot Chrome</b> window, open this job's feedback form in ${esc(S.client.name)}'s Ashby (click <b>Add Feedback</b> or <b>Edit</b>), then click the button. The app reads the question titles. It doesn't type anything or submit.<div style="margin-top:10px"><button type="button" id="readform">Read the questions from Ashby</button> <span id="rfmsg" class="muted"></span></div></div>
@@ -144,7 +133,6 @@ function bind(){
  if(step==='ashby'&&S.client.ats&&S.client.ats!=='ashby'){b('copyats',async()=>{const t=$('#atsp');try{await navigator.clipboard.writeText(t.value);$('#copyats').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(4));}
  else if(step==='ashby'){
   b('open',()=>run(async()=>{S.win=await api(`/api/window/${S.client.key}/open`,{});S.busy=false;render();poll();}));
-  bindMethods(S.client);
   b('skipwin',()=>after(4));next(async()=>after(4));
   if(S.win?.open&&!S.win.signedIn)poll();
  }
@@ -163,47 +151,95 @@ function bind(){
 function poll(){clearInterval(S.pollTimer);S.pollTimer=setInterval(async()=>{try{S.win=await api(`/api/window/${S.client.key}`);const el=$('#win');if(el){el.textContent=S.win.signedIn?'✓ Signed in to Ashby':S.win.open?'Window open, waiting for you to sign in…':'Robot Chrome not open yet';el.classList.toggle('good',!!S.win.signedIn);}if(S.win.signedIn){clearInterval(S.pollTimer);$('#next').textContent='Next: add a job';}}catch{}},2500);}
 function render(){nav();$('#card').innerHTML=`<div class="card">${S.i===-2?pages.claudepath():pages[STEPS[S.i][0]]()}</div>`;bind();$('#skip').hidden=S.i===0||S.i===-2;}
 
-/* ───────── Clients & jobs (settings) ───────── */
+/* ───────── Settings ───────── */
+const chip=(kind,text)=>`<span class="st-chip ${kind}">${esc(text)}</span>`;
+const stRow=o=>`<div class="st-row"><div class="st-ico ${o.kind}">${o.ico}</div><div class="st-main"><div class="st-title">${o.title}</div><div class="st-help">${o.help}</div>${o.extra||''}<details class="st-why"><summary>What's this?</summary><p>${o.why}</p></details></div><div class="st-side">${o.chip||''}${(o.actions||[]).join('')}</div></div>`;
+const btn=(act,label,data='',cls='')=>`<button type="button" class="st-btn ${cls}" data-act="${act}" ${data}>${label}</button>`;
+const winState=w=>w.signedIn===true?{kind:'good',ico:'✓',text:'Connected'}:w.open&&w.signedIn===false?{kind:'warn',ico:'!',text:'Needs sign-in'}:w.open?{kind:'warn',ico:'•',text:'Window open. Click Connect to check'}:{kind:'idle',ico:'○',text:'Not connected'};
 async function showManage(){
- S.edit=true;clearInterval(S.pollTimer);S.i=-1;$('#steps').innerHTML='<div class="on"><b>⚙</b>Clients &amp; jobs</div><div><a href="/" style="color:inherit">← Back to my day</a></div><div><a href="/setup" style="color:inherit">★ Run the setup wizard</a></div><div id="ver" class="muted" style="font-size:13px"></div>';
- api('/api/setup').then(st=>{const v=$('#ver');if(v)v.textContent='Daily Screens v'+st.version;}).catch(()=>{});
+ S.edit=true;clearInterval(S.pollTimer);S.i=-1;
+ $('#steps').innerHTML='<div class="on"><b>⚙</b>Settings</div><div><a href="/" style="color:inherit">← Back to my day</a></div><div><a href="/setup" style="color:inherit">★ Run the setup wizard</a></div><div id="ver" class="muted" style="font-size:13px"></div>';
  $('#skip').hidden=false;
- $('#card').innerHTML='<div class="card"><p class="lead">Loading…</p></div>';
- const [clients,{jobs},{scripts},{prompts}]=await Promise.all([api('/api/clients'),api('/api/jobs'),api('/api/scripts'),api('/api/prompts')]);
+ $('#card').innerHTML='<div class="st"><p class="lead">Loading…</p></div>';
+ const [clients,{jobs},{scripts},{prompts},auto,cfg,st]=await Promise.all([api('/api/clients'),api('/api/jobs'),api('/api/scripts'),api('/api/prompts'),api('/api/autopull'),api('/api/config'),api('/api/setup')]);
+ const v=$('#ver');if(v)v.textContent='Daily Screens v'+st.version;
  const mine=clients.filter(c=>!c.sample&&c.key!=='carrara'),sample=clients.filter(c=>c.sample);
  const wins={};await Promise.all(mine.map(async c=>{try{wins[c.key]=await api('/api/window/'+c.key);}catch{wins[c.key]={open:false,signedIn:false};}}));
- const card=c=>{const w=wins[c.key]||{};const js=jobs.filter(j=>j.client===c.name);
-  return `<section class="clientcard" style="--c:${esc(c.color)}"><div class="chead"><span class="chip" style="--c:${esc(c.color)}"><i>CLIENT PAGE</i>${esc(c.name)}</span><span class="muted">Settings for ${esc(c.name)} only</span></div>
-   ${c.ats&&c.ats!=='ashby'?`<div class="srow"><div><b>Auto-fill</b><div class="muted">Built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}, so ask Claude Code to add it. Your flipbook and write-ups already work.</div></div><span class="status">Not built yet</span><button data-act="atsprompt" data-key="${esc(c.key)}">Copy prompt for Claude Code</button></div>`:`${methodCards(c)}<div class="srow"><div><b>Robot Chrome connection</b><div class="muted">Sign in to ${esc(c.name)}'s Ashby once, in the Robot Chrome window.</div></div><span class="status ${w.signedIn?'good':''}">${w.signedIn?'✓ Connected':w.open?'Sign in to Ashby in the window':'Not connected'}</span>
-    <button data-act="connect" data-key="${esc(c.key)}">${w.signedIn?'Reopen':'Connect Ashby'}</button></div>`}
-   <div class="jobs">${js.length?js.map(j=>{const role=j.roles?.[0]||j.title;const sc=scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));const pr=prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));
-     return `<div class="jobrow"><span class="chip job"><i>JOB PAGE</i>${esc(role)}</span>
-      <div class="srow"><div><b>Interview script</b></div><span class="status ${sc?'good':''}">${sc?'✓ Saved':'Missing'}</span><button data-act="script" data-key="${esc(c.key)}" data-role="${esc(role)}">${sc?'Edit':'Add'}</button></div>
-      <div class="srow"><div><b>Feedback form questions</b></div><span class="status ${pr?'good':''}">${pr?'✓ Saved':'Missing'}</span><button data-act="format" data-key="${esc(c.key)}" data-role="${esc(role)}">${pr?'Edit':'Add'}</button></div></div>`;}).join(''):'<p class="muted">No jobs yet.</p>'}
-    <button class="primary" data-act="addjob" data-key="${esc(c.key)}">+ Add a job for ${esc(c.name)}</button></div>
-   <div class="rmrow"><button type="button" class="linkbtn" data-act="rmclient" data-key="${esc(c.key)}">Remove ${esc(c.name)}…</button></div></section>`;};
- $('#card').innerHTML=`<div class="card"><h2>Clients &amp; jobs</h2><p class="lead">Each client has its own page, and each job lives under its client. Pick the one you want to change.</p>
-  ${mine.map(card).join('')||'<p class="muted">No clients yet.</p>'}${sample.length?`<div class="clientcard" style="--c:#c9a24a"><div class="chead"><span class="chip" style="--c:#8a6d1f"><i>SAMPLE</i>${sample.map(s=>esc(s.name)).join(', ')}</span><span class="muted">Made-up data so you can look around</span></div><div class="srow"><div><b>Done looking around?</b><div class="muted">Removes the sample client, job, script and candidates. Anything you added stays.</div></div><button id="rmsample">Remove sample data</button></div></div>`:''}
-  <div class="actions"><button class="primary" id="addclient">+ Add a client</button></div></div>`;
- const byKey=k=>mine.find(c=>c.key===k);
- document.querySelectorAll('.clientcard').forEach((el,i)=>{const c=mine[i];if(c&&el.querySelector('.mp')){el.querySelectorAll('.mp').forEach(b=>b.onclick=async()=>{const t=methodPrompt(c,b.dataset.method);try{await navigator.clipboard.writeText(t);b.textContent='Copied ✓';}catch{alert(t);}});}});
- const rm=$('#rmsample');if(rm)rm.onclick=async()=>{if(!confirm('Remove the sample client, job, script and candidates?\n\nAnything you added yourself stays.'))return;await api('/api/setup/clear-sample',{});showManage();};
- $('#addclient').onclick=()=>{S.client=null;S.job=null;S.i=2;S.edit=true;render();};
- document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
-  const c=byKey(b.dataset.key),act=b.dataset.act,role=b.dataset.role;S.client=c;
-  if(act==='methodprompt')return;
-  if(act==='rmclient'){
-   const info=await api('/api/setup/remove-client',{client:c.name});
-   const parts=[info.jobs&&`${info.jobs} job${info.jobs===1?'':'s'}`,info.scripts&&`${info.scripts} script${info.scripts===1?'':'s'}`,info.prompts&&`${info.prompts} feedback prompt${info.prompts===1?'':'s'}`].filter(Boolean);
-   const msg=`Remove ${c.name}?\n\nThis takes ${parts.length?parts.join(', '):'the client'} out of the app.\n${info.screensKept?`The ${info.screensKept} screen${info.screensKept===1?'':'s'} and write-ups you've already saved stay.\n`:''}A copy of what's removed is kept in your data/removed folder, so nothing is lost for good.\nIt doesn't touch ${c.name}'s Ashby.`;
-   if(!confirm(msg))return;
-   await api('/api/setup/remove-client',{client:c.name,confirm:true});showManage();return;}
-  if(act==='atsprompt'){try{await navigator.clipboard.writeText(atsPrompt());b.textContent='Copied ✓';}catch{alert(atsPrompt());}return;}
-  if(act==='connect'){b.disabled=true;b.textContent='Opening…';try{await api('/api/window/'+c.key+'/open',{});}catch(e){alert(e.message);}S.win=null;showManage();return;}
-  if(act==='addjob'){S.job=null;S.i=4;render();return;}
-  S.job={role,slug:'',needs:'',summary:''};
-  if(act==='script'){const sc=scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));S.script={text:sc?sc.text.replace(/^---[\s\S]*?---\s*/,''):''};S.i=5;render();return;}
-  if(act==='format'){const pr=prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));const out=pr?.instructions.split(/^## Output\s*$/m)[1]||'';S.format={fields:[...out.matchAll(/^## (.+)$/gm)].map(m=>m[1]).join('\n'),rules:''};S.i=6;render();return;}
+ if(!S.sel||!mine.some(c=>c.key===S.sel))S.sel=mine[0]?.key;
+ const sel=mine.find(c=>c.key===S.sel);
+ const jobsOf=c=>jobs.filter(j=>j.client===c.name).map(j=>{const role=j.roles?.[0]||j.title;return {role,sc:scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role)),pr:prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role))};});
+ // ----- the one thing to do next -----
+ let next=null;
+ if(S.claudeOk===false)next={text:'Claude Code needs you to sign in',help:'Without it, Daily Screens can\'t read résumés or write your feedback.',btn:btn('claudeopen','How to fix','','primary')};
+ for(const c of mine){if(next)break;const w=wins[c.key]||{};if((c.ats||'ashby')==='ashby'&&w.signedIn!==true)next={text:`Connect ${esc(c.name)}'s Ashby`,help:'You sign in once, in a separate window. That lets Daily Screens read your screens.',btn:btn('connect','Connect',`data-key="${esc(c.key)}"`,'primary')};}
+ for(const c of mine){if(next)break;for(const j of jobsOf(c)){if(!j.sc){next={text:`Add your interview script for ${esc(j.role)}`,help:`This is what shows on the left of your flipbook for ${esc(c.name)}.`,btn:btn('script',`Add script`,`data-key="${esc(c.key)}" data-role="${esc(j.role)}"`,'primary')};break;}if(!j.pr){next={text:`Add the feedback questions for ${esc(j.role)}`,help:'Daily Screens writes your feedback as an answer to each question on the client\'s form.',btn:btn('format',`Add questions`,`data-key="${esc(c.key)}" data-role="${esc(j.role)}"`,'primary')};break;}}}
+ const banner=next?`<div class="st-next"><div class="st-next-tag">NEXT STEP</div><div class="st-next-main"><b>${next.text}</b><span>${next.help}</span></div>${next.btn}</div>`:`<div class="st-next ok"><div class="st-next-tag">ALL SET</div><div class="st-next-main"><b>You're set up.</b><span>Nothing needs your attention. Daily Screens is ready for your next screen.</span></div></div>`;
+ // ----- is everything working? -----
+ const claudeRow=stRow({kind:S.claudeOk===true?'good':S.claudeOk===false?'warn':'idle',ico:S.claudeOk===true?'✓':S.claudeOk===false?'!':'○',title:'Claude Code',help:'Reads résumés and writes your feedback, using your own Claude sign-in.',
+  chip:S.claudeOk===true?chip('good','Signed in'):S.claudeOk===false?chip('warn','Needs sign-in'):chip('idle','Not checked yet'),actions:[btn('claudecheck',S.claudeChecking?'Checking…':'Check','data-x="1"')],
+  extra:S.claudeOk===false?`<ol class="st-steps"><li>Open the <b>Terminal</b> app.</li><li>Type <code>claude</code> and press Return.</li><li>Type <code>/login</code> and sign in.</li><li>Come back here and click <b>Check</b>.</li></ol>`:'',
+  why:'Daily Screens runs on your laptop and borrows your Claude Code sign-in to do its thinking. Nothing is sent anywhere except to your own Claude. If your sign-in expires, this row turns orange and tells you what to do.'});
+ const ashbyRows=mine.map(c=>{const w=wins[c.key]||{},s2=winState(w);const notAshby=(c.ats||'ashby')!=='ashby';
+  return stRow({kind:notAshby?'idle':s2.kind,ico:notAshby?'–':s2.ico,title:`${esc(c.name)}'s Ashby`,help:notAshby?`Auto-fill is built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}.`:'Lets Daily Screens read your screens and fill the feedback form.',
+   chip:notAshby?chip('idle','Not built yet'):chip(s2.kind,s2.text),actions:[notAshby?btn('atsprompt','Copy prompt for Claude Code','data-key="'+esc(c.key)+'"'):btn('connect',w.signedIn===true?'Reconnect':'Connect','data-key="'+esc(c.key)+'"')],
+   why:notAshby?`Your flipbook and write-ups already work with ${esc(c.ats)}. Filling the form automatically needs Claude Code to add support. The button copies the exact request to give it.`:`Daily Screens uses a separate Chrome window (called <b>Robot Chrome</b>) that only it uses. You sign in to ${esc(c.name)}'s Ashby in it once, with your own login. It reads your screens and types your feedback, and it <b>never clicks Submit</b>. Your regular Chrome is never touched.`});}).join('');
+ const a=auto.config,ac=auto.afterCall,times=a.times.map(t=>fmt12(t)).join(', ');
+ const autoRow=stRow({kind:a.enabled?'good':'idle',ico:a.enabled?'✓':'○',title:'Automatic checks',help:a.enabled?`Looks for new screens at about ${esc(times)}, on weekdays.`:'Off. You click Get today\'s screens yourself.',chip:chip(a.enabled?'good':'idle',a.enabled?'On':'Off'),
+  actions:[btn('toggleauto',a.enabled?'Turn off':'Turn on'),btn('edittimes','Change times')],
+  extra:S.editTimes?`<div class="st-inline"><label>First check <input type="time" id="stt0" value="${esc(a.times[0]||'07:00')}"></label><label>Checks a day <select id="stn">${[2,3,4,5].map(n=>`<option ${n===a.times.length?'selected':''}>${n}</option>`).join('')}</select></label><span id="stprev" class="muted"></span>${btn('savetimes','Save','','primary')}</div>`:'',
+  why:'Each check reads your clients\' Ashby for screens that have been added. It happens a few minutes after the set time (a little random on purpose), on weekdays only. It only works while Daily Screens is running and your laptop is awake.'});
+ const afterRow=stRow({kind:ac.fetch||ac.draft?'good':'idle',ico:ac.fetch||ac.draft?'✓':'○',title:'After each call',help:`${ac.fetch?'Fetches your transcript':'Doesn\'t fetch your transcript'}${ac.draft?' and drafts your feedback':ac.fetch?', but doesn\'t draft':''}.`,chip:chip(ac.fetch||ac.draft?'good':'idle',ac.fetch||ac.draft?'On':'Off'),
+  actions:[btn('togglefetch',ac.fetch?'Stop fetching':'Fetch transcripts'),btn('toggledraft',ac.draft?'Stop drafting':'Draft my feedback')],
+  why:`About 10 minutes after a call ends, Daily Screens can get your transcript from ${esc(cfg.noteTakerName||'your note-taker')} and write a first draft of your feedback for you to review. Nothing is sent anywhere. Drafting uses a little of your Claude plan for each screen.`});
+ const carRow=stRow({kind:cfg.carraraEnabled?'good':'idle',ico:cfg.carraraEnabled?'✓':'○',title:'Record in Carrara\'s Ashby',help:'Keeps a copy of each write-up as a note in <b>Carrara\'s own Ashby</b>, not a client\'s.',chip:chip(cfg.carraraEnabled?'good':'idle',cfg.carraraEnabled?'On':'Off'),
+  actions:[`<a class="st-btn" href="/#tab=carrara">${cfg.carraraEnabled?'Open settings':'Set up'}</a>`],
+  why:'This is separate from the client\'s feedback form. It gives the team a record that outlasts any laptop. You preview and confirm every save, and nothing is sent without that.'});
+ // ----- one client at a time -----
+ const pills=mine.map(c=>`<button type="button" class="st-pill ${c.key===S.sel?'on':''}" style="--c:${esc(c.color)}" data-act="selclient" data-key="${esc(c.key)}">${esc(c.name)}</button>`).join('');
+ const detail=sel?`<div class="st-client" style="--c:${esc(sel.color)}"><div class="st-client-head"><span class="st-dot"></span><h3>${esc(sel.name)}</h3></div>
+   <p class="st-sub">One job per role you recruit for. Each job has its own interview script and its own list of feedback questions.</p>
+   ${jobsOf(sel).map(j=>`<div class="st-job"><div class="st-job-title">${esc(j.role)}</div><div class="st-job-parts">
+     <div><span>Interview script</span>${j.sc?chip('good','Saved'):chip('warn','Missing')}${btn('script',j.sc?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div>
+     <div><span>Feedback questions</span>${j.pr?chip('good','Saved'):chip('warn','Missing')}${btn('format',j.pr?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div></div></div>`).join('')||'<p class="muted">No jobs yet.</p>'}
+   ${btn('addjob','+ Add a job for '+esc(sel.name),`data-key="${esc(sel.key)}"`,'primary')}
+   <details class="st-more"><summary>Look and more</summary><div class="st-more-body">
+     <div class="st-inline"><label>Color <input type="color" id="stcol" value="${esc(sel.color)}"></label><label>Logo link <input type="text" id="stlogo" placeholder="https://…" size="30"></label>${btn('savebrand','Save look','data-key="'+esc(sel.key)+'"')}</div>
+     <div class="st-danger"><b>Remove ${esc(sel.name)}</b><span>Takes it, its jobs, scripts and feedback questions out of the app. Your saved screens and write-ups stay, and a copy is kept. It never touches ${esc(sel.name)}'s Ashby.</span>${btn('rmclient','Remove '+esc(sel.name)+'…','data-key="'+esc(sel.key)+'"','danger')}</div></div></details></div>`:'<p class="muted">Add your first client to get started.</p>';
+ $('#card').innerHTML=`<div class="st"><header class="st-head"><h1>Settings</h1><p>Set things up once. Daily Screens does the rest. Anything unclear has a <b>What's this?</b> under it.</p></header>
+  ${banner}
+  <section class="st-block"><h2>Is everything working?</h2><p class="st-sub">Green means ready. Anything else has a button that fixes it.</p><div class="st-rows">${claudeRow}${ashbyRows}${autoRow}${afterRow}${carRow}</div></section>
+  <section class="st-block"><h2>Your clients and jobs</h2><div class="st-pills">${pills}${btn('addclient','+ Add a client','','ghost')}</div>${detail}</section>
+  ${sample.length?`<section class="st-block st-sample"><b>Sample data is still here</b> (${sample.map(x=>esc(x.name)).join(', ')}). ${btn('rmsample','Remove sample data')}</section>`:''}</div>`;
+ // ----- behaviour -----
+ const byKey=k=>mine.find(c=>c.key===k);const refresh=()=>showManage();
+ const upd=()=>{const el=$('#stprev');if(el&&$('#stt0'))el.textContent='→ '+autoTimes($('#stt0').value||'07:00',+$('#stn').value).map(fmt12).join(', ');};if($('#stt0')){upd();$('#stt0').oninput=upd;$('#stn').onchange=upd;}
+ document.querySelectorAll('#card [data-act]').forEach(b=>b.onclick=async()=>{
+  const act=b.dataset.act,c=byKey(b.dataset.key),role=b.dataset.role;
+  try{
+   if(act==='selclient'){S.sel=b.dataset.key;return refresh();}
+   if(act==='claudeopen'){S.claudeOk=false;return refresh();}
+   if(act==='claudecheck'){S.claudeChecking=true;b.textContent='Checking…';b.disabled=true;const r=await api('/api/setup/check-claude',{});S.claudeChecking=false;S.claudeOk=!!r.ok;return refresh();}
+   if(act==='toggleauto'){await api('/api/autopull',{enabled:!a.enabled});return refresh();}
+   if(act==='edittimes'){S.editTimes=!S.editTimes;return refresh();}
+   if(act==='savetimes'){await api('/api/autopull',{times:autoTimes($('#stt0').value||'07:00',+$('#stn').value)});S.editTimes=false;return refresh();}
+   if(act==='togglefetch'){await api('/api/autopull',{afterCall:{fetch:!ac.fetch,draft:ac.fetch?false:ac.draft}});return refresh();}
+   if(act==='toggledraft'){await api('/api/autopull',{afterCall:{draft:!ac.draft,fetch:ac.draft?ac.fetch:true}});return refresh();}
+   if(act==='connect'){b.disabled=true;b.textContent='Opening…';await api('/api/window/'+c.key+'/open',{});return refresh();}
+   if(act==='atsprompt'){S.client=c;try{await navigator.clipboard.writeText(atsPrompt());b.textContent='Copied ✓';}catch{alert(atsPrompt());}return;}
+   if(act==='savebrand'){await api('/api/setup/client-brand',{client:c.name,color:$('#stcol').value,logoUrl:$('#stlogo').value.trim()||undefined});return refresh();}
+   if(act==='rmsample'){if(!confirm('Remove the sample client, job, script and candidates?\n\nAnything you added yourself stays.'))return;await api('/api/setup/clear-sample',{});return refresh();}
+   if(act==='addclient'){S.client=null;S.job=null;S.i=2;S.edit=true;return render();}
+   if(act==='rmclient'){
+    const info=await api('/api/setup/remove-client',{client:c.name});
+    const parts=[info.jobs&&`${info.jobs} job${info.jobs===1?'':'s'}`,info.scripts&&`${info.scripts} script${info.scripts===1?'':'s'}`,info.prompts&&`${info.prompts} feedback prompt${info.prompts===1?'':'s'}`].filter(Boolean);
+    if(!confirm(`Remove ${c.name}?\n\nThis takes ${parts.length?parts.join(', '):'the client'} out of the app.\n${info.screensKept?`The ${info.screensKept} screen${info.screensKept===1?'':'s'} and write-ups you've already saved stay.\n`:''}A copy of what's removed is kept in your data/removed folder, so nothing is lost for good.\nIt doesn't touch ${c.name}'s Ashby.`))return;
+    await api('/api/setup/remove-client',{client:c.name,confirm:true});S.sel=null;return refresh();}
+   S.client=c;
+   if(act==='addjob'){S.job=null;S.i=4;return render();}
+   S.job={role,slug:'',needs:'',summary:''};
+   if(act==='script'){const sc=scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));S.script={text:sc?sc.text.replace(/^---[\s\S]*?---\s*/,''):''};S.i=5;return render();}
+   if(act==='format'){const pr=prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role));const out=pr?.instructions.split(/^## Output\s*$/m)[1]||'';S.format={fields:[...out.matchAll(/^## (.+)$/gm)].map(m=>m[1]).join('\n'),rules:''};S.i=6;return render();}
+  }catch(e){alert(e.message);refresh();}
  });
 }
 if(location.hash==='#manage')showManage();

@@ -64,8 +64,8 @@ function addDialog(date){
   <div class="row"><div style="flex:1"><label>Date</label><input id="ad" type="date" value="${esc(date)}"></div><div style="flex:1"><label>Time</label><input id="at" placeholder="10:00 AM"></div></div>
   <label>Client</label><select id="ac">${real.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select>
   <label>Job</label><select id="ar"></select><div class="err" id="aerr"></div><div class="acts"><button class="ghost" value="cancel" formnovalidate>Cancel</button><button class="primary" id="asave" value="x">Add screen</button></div>`;
- const fill=()=>{const r=roles($('#ac').value);$('#ar').innerHTML=r.length?r.map(x=>`<option>${esc(x)}</option>`).join(''):'<option value="">(no job yet, add one in Clients &amp; jobs)</option>';};fill();$('#ac').onchange=fill;
- $('#asave').onclick=async e=>{e.preventDefault();$('#aerr').textContent='';try{if(!$('#an').value.trim())throw new Error('Enter the candidate\'s name.');if(!$('#ar').value)throw new Error('Pick a job. Add one in Clients & jobs first.');
+ const fill=()=>{const r=roles($('#ac').value);$('#ar').innerHTML=r.length?r.map(x=>`<option>${esc(x)}</option>`).join(''):'<option value="">(no job yet, add one in Settings)</option>';};fill();$('#ac').onchange=fill;
+ $('#asave').onclick=async e=>{e.preventDefault();$('#aerr').textContent='';try{if(!$('#an').value.trim())throw new Error('Enter the candidate\'s name.');if(!$('#ar').value)throw new Error('Pick a job. Add one in Settings first.');
   await api('/api/setup/candidate',{client:$('#ac').value,role:$('#ar').value,name:$('#an').value.trim(),date:$('#ad').value,time:$('#at').value.trim()});dlg.close();await load();render();}catch(er){$('#aerr').textContent=er.message;}};
  dlg.showModal();}
 async function load(){const [cal,cl,jb]=await Promise.all([api('/api/calendar'),api('/api/clients'),api('/api/jobs')]);data=cal.screens;today=cal.today;clients=cl;jobs=jb.jobs;anchor=anchor||today;}

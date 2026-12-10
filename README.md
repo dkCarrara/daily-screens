@@ -59,7 +59,7 @@ The first time you open it, you land on a short **Get started** page. Pick which
 2. **Tell Claude Code.** Paste your client, job, script and form questions into Claude Code and it sets everything up for you. It can even find the client's logo and brand color, and falls back to a neutral blue if it can't. The app is just files on your laptop, so changes show up when you refresh.
 3. **Look at the sample first.** Two made-up candidates so you can click around before setting anything up.
 
-Later, **Clients & jobs** (top bar) is where settings live. Each client has its own page (color, Ashby connection). Each job sits under its client (interview script, feedback form questions).
+Later, **Settings** (top bar) is where settings live. Each client has its own page (color, Ashby connection). Each job sits under its client (interview script, feedback form questions).
 
 ## A day with it
 
@@ -101,15 +101,9 @@ It needs the app running and your laptop awake. If the laptop was asleep it chec
 
 ## How feedback gets into Ashby
 
-The app lists the options on each client's page. Only the first is built today:
+Through **Robot Chrome (Playwright)**: a separate Chrome window, driven by Playwright (a free browser-automation tool), that you sign in to your client's Ashby with, once, using **your own login**. Nothing is needed from the client's admin. It types into the form and **never clicks Submit**: you read it, then submit it yourself.
 
-| Method | Status |
-| --- | --- |
-| **Robot Chrome (Playwright)** | **In use.** Your own login, nothing needed from the client. Never submits. |
-| Ashby connector (MCP) | Not built. Reaches your own Ashby, usually not the client's. |
-| Client's Ashby API key | Not built. Needs the client's admin, and Ashby's API may submit instead of leaving a draft. |
-
-Claude Code can add the other two for a specific client if you need them. See "Fill methods" in [`CLAUDE.md`](CLAUDE.md).
+Not built: using a client's own Ashby API key (the client's admin would have to create one, and Ashby's API may submit feedback instead of leaving a draft for you). The Ashby connector in your Claude account reaches *your company's* Ashby, so it is only used for the Carrara Ashby record below, never for a client's form.
 
 ## How the Ashby part works
 
@@ -123,11 +117,11 @@ What it will and won't do, by design:
 - Compensation goes only in the compensation field.
 - It reads your write-up as text. Claude decides which text goes in which field; Playwright does the typing.
 
-Set it up from **Clients & jobs → your client → Connect Ashby**.
+Set it up from **Settings → your client → Connect Ashby**.
 
 ## Which applicant tracking systems (ATS)?
 
-**Auto-fill is built for [Ashby](https://www.ashbyhq.com) today.** Everything else (the flipbook, the write-up, Clients & jobs) works with **any** ATS, and you can always copy a write-up in by hand.
+**Auto-fill is built for [Ashby](https://www.ashbyhq.com) today.** Everything else (the flipbook, the write-up, Settings) works with **any** ATS, and you can always copy a write-up in by hand.
 
 Using Greenhouse, Lever, Workday or something else? When you add a client, choose its ATS. The app tells you auto-fill isn't built for it yet and gives you a ready-made prompt for **Claude Code**, which can look at your form and add support. That's a small job, but it does need Claude Code. See "Other applicant tracking systems" in [`CLAUDE.md`](CLAUDE.md). Pull requests that add an ATS are welcome.
 
