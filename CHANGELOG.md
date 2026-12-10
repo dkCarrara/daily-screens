@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.3
+- **Scripts look good when pasted as they are.** The flipbook now shows tables, notes (`>`), sub-headings (`###`), numbered lists, *italics* and **bold** nicely, and drops the leading `1.` from section names. The setup page says to paste your script as is.
+
 ## 0.5.2
 - **Sign in with one click.** If Claude Code isn't signed in, Settings (and the first setup page) show a **Sign in** button. It starts Claude Code's own browser sign-in, then notices when you're done. No Terminal needed (Terminal stays as a fallback). Daily Screens never sees your password.
 - **"Before you start"** on the first setup page: a 30-second check of Claude Code and Chrome, with a fix button for each.
