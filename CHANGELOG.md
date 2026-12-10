@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+- The auto-check skips a client you haven't connected, quietly: no error, no notification.
+
 ## 0.3.2
 - Fix: after you remove the sample data, restarting the app no longer puts it back. The sample is seeded once on a fresh install, and after that `data/` is yours.
 - `public/brands/` (client logos) is git-ignored.

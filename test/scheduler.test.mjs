@@ -15,7 +15,7 @@ test('times must be spaced at least an hour apart, 1 to 8 a day, well formed',()
  for(const b of [{times:['07:00','07:30']},{times:['7am']},{times:Array.from({length:9},(_,i)=>`${6+i}:00`)},{times:[]}])assert.throws(()=>validateAuto(b));
  assert.deepEqual(validateAuto({times:'07:00, 10:00,13:00'}).times,['07:00','10:00','13:00']);});
 const clients=[{key:'a',name:'Acme',ats:'ashby'},{key:'b',name:'Beta',ats:'ashby'},{key:'c',name:'Gamma',ats:'ashby'},{key:'n',name:'Never',ats:'ashby'},{key:'g',name:'Green',ats:'greenhouse'},{key:'s',name:'Sample',sample:true},{key:'carrara',name:'Carrara'}];
-test('a run: reopens only connected windows, reports plainly, never stops on one failure, pauses between clients',async()=>{
+test('a run: reopens only connected windows, skips unconnected ones quietly, reports plainly, never stops on one failure, pauses between clients',async()=>{
  const calls=[],waits=[],notes=[];
  const state={a:{open:false,signedIn:false},b:{open:true,signedIn:false},c:{open:true,signedIn:true},n:{open:false,signedIn:false}};
  const res=await runAutoPull({includeTomorrow:true,cfg:{openRobotChrome:true},readClients:async()=>clients,wait:async(a)=>{waits.push(a);},note:(t,m)=>notes.push(m),
@@ -24,7 +24,7 @@ test('a run: reopens only connected windows, reports plainly, never stops on one
  assert.deepEqual(res.map(r=>r.key),['a','b','c','n'],'only real Ashby clients');
  assert.ok(calls.includes('open a'),'a connected client whose window closed gets reopened');
  assert.ok(!calls.includes('open n'),'a client that was never connected is NEVER opened');
- assert.match(res[3].error,/isn't connected yet/);
+ assert.equal(res[3].error,null);assert.equal(res[3].skipped,'not connected','a never-connected client is skipped quietly, no error, no notification');
  assert.match(res[1].error,/Sign in to Beta/);assert.ok(!calls.some(c=>c.startsWith('fetch b')));
  assert.equal(res[2].found,2);assert.ok(waits.length===3&&waits.every(w=>w>=4000));assert.ok(notes.some(n=>/2 new screens/.test(n)));});
 test('the setting can turn reopening off entirely',async()=>{
