@@ -8,6 +8,29 @@ const recordPrompt=`Set up Carrara Ashby saving in Daily Screens for me. Read CL
 
 const autoTimes=(t0,n)=>{const [h,m]=t0.split(':').map(Number);const start=h*60+m,gap=Math.max(60,Math.min(180,Math.floor(540/Math.max(1,n-1))));return Array.from({length:n},(_,k)=>start+k*gap).filter(x=>x<1440).map(x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`);};
 const fmt12=t=>{const [h,m]=t.split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;};
+/* One-click sign-in to Claude Code: starts its own browser sign-in, then notices when it's done. */
+async function signInFlow(msgEl,onDone){
+ const say=t=>{if(msgEl)msgEl.textContent=t;};
+ say('Opening your browser. Approve the sign-in there, then come back. This page will notice.');
+ try{await api('/api/setup/claude-sign-in',{});}catch(e){say(e.message);return;}
+ const start=Date.now();clearInterval(S.signTimer);
+ S.signTimer=setInterval(async()=>{
+  try{const st=await api('/api/setup/claude-status',{});if(st.loggedIn){clearInterval(S.signTimer);say('Signed in ✓');onDone(true);return;}}catch{}
+  if(Date.now()-start>180000){clearInterval(S.signTimer);say('Still waiting. If no browser tab opened, use the Terminal steps below.');onDone(false);}
+ },3000);
+}
+
+async function loadReadiness(){
+ const box=$('#readyrows');if(!box)return;
+ let r;try{r=await api('/api/setup/readiness',{});}catch{box.textContent='Couldn\'t check this computer. You can still continue.';return;}
+ const row=(ok,title,help,action)=>`<div class="ready-row ${ok?'ok':'warn'}"><i>${ok?'✓':'!'}</i><div><b>${title}</b><span>${help}</span></div>${action||''}</div>`;
+ box.className='';
+ box.innerHTML=row(true,'Daily Screens is running','This page is the app, on your own computer.')
+  +row(r.claude.loggedIn,'Claude Code signed in',r.claude.missing?'Not installed. Ask Claude Code (in the Claude app) to install it.':r.claude.loggedIn?'It writes your feedback and reads résumés with your own sign-in.':'Needed to write your feedback and read résumés. One click, then approve in your browser.',r.claude.loggedIn||r.claude.missing?'':'<button type="button" class="st-btn primary" id="rsign">Sign in</button><div id="rmsg" class="st-signmsg"></div>')
+  +row(r.chrome.found,'Google Chrome',r.chrome.found?'Found. Used (in its own window) to read and fill your clients\' Ashby.':'Not found. Install Google Chrome to use the Ashby parts. The rest works without it.');
+ $('#rsign')?.addEventListener('click',e=>{e.target.disabled=true;signInFlow($('#rmsg'),ok=>{if(ok)loadReadiness();else e.target.disabled=false;});});
+}
+
 const NOTSTEP=['claudepath'];
 const atsPrompt=()=>`Add auto-fill support for ${S.client.ats} to Daily Screens, for my client ${S.client.name}. Read CLAUDE.md (the section on other applicant tracking systems) first. Open a feedback form in the Robot Chrome window, work out how its fields are built, and write an adapter that follows the same safety rules: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field. Test it on a throwaway form, not a real candidate, and show me before you finish.`;
 const STEPS=[['welcome','Welcome'],['you','About you'],['client','Client'],['ashby','Connect their Ashby'],['job','Job'],['script','Interview script'],['format','Feedback form questions'],['screen','Your first screen'],['record','Keep your records'],['auto','Auto-check for screens'],['done','All set']];
@@ -30,6 +53,7 @@ async function run(fn){if(S.busy)return;S.busy=true;S.err='';document.querySelec
 
 const pages={
  welcome(){return `<h1>Let's set up Daily Screens.</h1>
+  <div class="ready" id="ready"><div class="ready-h">Before you start <small>(30 seconds)</small></div><div id="readyrows" class="muted">Checking this computer…</div></div>
   <p class="lead">Everything you type stays on this laptop. You'll set it up the way your day works: <b>a client</b>, then <b>a job</b> for that client, then your <b>interview script</b> and the <b>feedback form questions</b> for that job. Pick whichever way feels easier:</p>
   <div class="choice three"><button class="primary" id="mine">Fill in a short form<small>Answer a few questions here. About 5 minutes.</small></button>
    <button id="claude">Tell Claude Code<small>Paste your details into Claude Code and it sets everything up for you.</small></button>
@@ -128,6 +152,7 @@ function bind(){
  b('sample',async()=>{await api('/api/setup/finish',{});location.href='/';});
  const next=(fn)=>b('next',()=>run(async()=>{await fn();}));
  const step=S.i===-2?'claudepath':STEPS[S.i][0];
+ if(step==='welcome')loadReadiness();
  if(step==='you')next(async()=>{const recruiter=val('rec'),noteTakerName=val('nt');await api('/api/setup/me',{recruiter,noteTakerName});S.me={recruiter,noteTakerName};go(2);});
  if(step==='client')next(async()=>{if(S.client&&val('cn')===S.client.name){go(3);return;}S.client=await api('/api/setup/client',{name:val('cn'),color:val('cc'),logoUrl:val('cl'),ats:val('cats')});S.job=null;S.script=null;S.format=null;S.edit?showManage():go(3);});
  if(step==='ashby'&&S.client.ats&&S.client.ats!=='ashby'){b('copyats',async()=>{const t=$('#atsp');try{await navigator.clipboard.writeText(t.value);$('#copyats').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(4));}
@@ -161,7 +186,9 @@ async function showManage(){
  $('#steps').innerHTML='<div class="on"><b>⚙</b>Settings</div><div><a href="/" style="color:inherit">← Back to my day</a></div><div><a href="/setup" style="color:inherit">★ Run the setup wizard</a></div><div id="ver" class="muted" style="font-size:13px"></div>';
  $('#skip').hidden=false;
  $('#card').innerHTML='<div class="st"><p class="lead">Loading…</p></div>';
- const [clients,{jobs},{scripts},{prompts},auto,cfg,st]=await Promise.all([api('/api/clients'),api('/api/jobs'),api('/api/scripts'),api('/api/prompts'),api('/api/autopull'),api('/api/config'),api('/api/setup')]);
+ const [clients,{jobs},{scripts},{prompts},auto,cfg,st,cs]=await Promise.all([api('/api/clients'),api('/api/jobs'),api('/api/scripts'),api('/api/prompts'),api('/api/autopull'),api('/api/config'),api('/api/setup'),api('/api/setup/claude-status',{}).catch(()=>({}))]);
+ if(S.claudeOk!==true||cs.loggedIn===false)S.claudeOk=cs.missing?false:cs.loggedIn?true:(cs.unknown?S.claudeOk:false);
+ S.claudeMissing=!!cs.missing;
  const v=$('#ver');if(v)v.textContent='Daily Screens v'+st.version;
  const real=clients.filter(c=>!c.sample&&c.key!=='carrara'),sample=clients.filter(c=>c.sample);
  const mine=real.length?real:sample; // with only the made-up client, show it so you can see how a client looks
@@ -171,15 +198,16 @@ async function showManage(){
  const jobsOf=c=>jobs.filter(j=>j.client===c.name).map(j=>{const role=j.roles?.[0]||j.title;return {role,sc:scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role)),pr:prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role))};});
  // ----- the one thing to do next -----
  let next=null;
- if(S.claudeOk===false)next={text:'Claude Code needs you to sign in',help:'Without it, Daily Screens can\'t read résumés or write your feedback.',btn:btn('claudeopen','How to fix','','primary')};
+ if(S.claudeOk===false)next={text:S.claudeMissing?'Claude Code isn\'t installed':'Claude Code needs you to sign in',help:S.claudeMissing?'Daily Screens uses it to read résumés and write your feedback. Ask Claude Code to install it.':'Without it, Daily Screens can\'t read résumés or write your feedback. One click, then approve in your browser.',btn:S.claudeMissing?'':btn('claudesignin','Sign in','','primary')};
  for(const c of real){if(next)break;const w=wins[c.key]||{};if((c.ats||'ashby')==='ashby'&&w.signedIn!==true)next={text:`Connect ${esc(c.name)}'s Ashby`,help:'You sign in once, in a separate window. That lets Daily Screens read your screens.',btn:btn('connect','Connect',`data-key="${esc(c.key)}"`,'primary')};}
  for(const c of mine){if(next)break;for(const j of jobsOf(c)){if(!j.sc){next={text:`Add your interview script for ${esc(j.role)}`,help:`This is what shows on the left of your flipbook for ${esc(c.name)}.`,btn:btn('script',`Add script`,`data-key="${esc(c.key)}" data-role="${esc(j.role)}"`,'primary')};break;}if(!j.pr){next={text:`Add the feedback questions for ${esc(j.role)}`,help:'Daily Screens writes your feedback as an answer to each question on the client\'s form.',btn:btn('format',`Add questions`,`data-key="${esc(c.key)}" data-role="${esc(j.role)}"`,'primary')};break;}}}
  const banner=next?`<div class="st-next"><div class="st-next-tag">NEXT STEP</div><div class="st-next-main"><b>${next.text}</b><span>${next.help}</span></div>${next.btn}</div>`:`<div class="st-next ok"><div class="st-next-tag">ALL SET</div><div class="st-next-main"><b>You're set up.</b><span>Nothing needs your attention. Daily Screens is ready for your next screen.</span></div></div>`;
  // ----- is everything working? -----
- const claudeRow=stRow({kind:S.claudeOk===true?'good':S.claudeOk===false?'warn':'idle',ico:S.claudeOk===true?'✓':S.claudeOk===false?'!':'○',title:'Claude Code',help:'Reads résumés and writes your feedback, using your own Claude sign-in.',
-  chip:S.claudeOk===true?chip('good','Signed in'):S.claudeOk===false?chip('warn','Needs sign-in'):chip('idle','Not checked yet'),actions:[btn('claudecheck',S.claudeChecking?'Checking…':'Check','data-x="1"')],
-  extra:S.claudeOk===false?`<ol class="st-steps"><li>Open the <b>Terminal</b> app.</li><li>Type <code>claude</code> and press Return.</li><li>Type <code>/login</code> and sign in.</li><li>Come back here and click <b>Check</b>.</li></ol>`:'',
-  why:'Daily Screens runs on your laptop and borrows your Claude Code sign-in to do its thinking. Nothing is sent anywhere except to your own Claude. If your sign-in expires, this row turns orange and tells you what to do.'});
+ const claudeRow=stRow({kind:S.claudeOk===true?'good':S.claudeOk===false?'warn':'idle',ico:S.claudeOk===true?'✓':S.claudeOk===false?'!':'○',title:'Claude Code',help:S.claudeMissing?'Not installed on this computer. Ask Claude Code (in the Claude app) to install it for you.':'Reads résumés and writes your feedback, using your own Claude sign-in.',
+  chip:S.claudeMissing?chip('warn','Not installed'):S.claudeOk===true?chip('good','Signed in'):S.claudeOk===false?chip('warn','Needs sign-in'):chip('idle','Not checked yet'),
+  actions:[S.claudeOk===false&&!S.claudeMissing?btn('claudesignin','Sign in','','primary'):'',btn('claudecheck',S.claudeChecking?'Checking…':'Check')],
+  extra:S.claudeOk===false&&!S.claudeMissing?`<div id="signmsg" class="st-signmsg"></div><details class="st-why"><summary>Prefer Terminal?</summary><ol class="st-steps"><li>Open the <b>Terminal</b> app.</li><li>Type <code>claude</code> and press Return.</li><li>Type <code>/login</code> and sign in.</li><li>Come back here and click <b>Check</b>.</li></ol></details>`:'',
+  why:'Daily Screens runs on your laptop and borrows your Claude Code sign-in to do its thinking. Nothing is sent anywhere except to your own Claude. If your sign-in expires, this row turns orange and one click signs you back in. Signing in opens your browser; Daily Screens never sees your password.'});
  const ashbyRows=real.map(c=>{const w=wins[c.key]||{},s2=winState(w);const notAshby=(c.ats||'ashby')!=='ashby';
   return stRow({kind:notAshby?'idle':s2.kind,ico:notAshby?'–':s2.ico,title:`${esc(c.name)}'s Ashby`,help:notAshby?`Auto-fill is built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}.`:'Lets Daily Screens read your screens and fill the feedback form.',
    chip:notAshby?chip('idle','Not built yet'):chip(s2.kind,s2.text),actions:[notAshby?btn('atsprompt','Copy prompt for Claude Code','data-key="'+esc(c.key)+'"'):btn('connect',w.signedIn===true?'Reconnect':'Connect','data-key="'+esc(c.key)+'"')],
@@ -218,7 +246,7 @@ async function showManage(){
   const act=b.dataset.act,c=byKey(b.dataset.key),role=b.dataset.role;
   try{
    if(act==='selclient'){S.sel=b.dataset.key;return refresh();}
-   if(act==='claudeopen'){S.claudeOk=false;return refresh();}
+   if(act==='claudesignin'){b.disabled=true;return signInFlow($('#signmsg'),ok=>{if(ok){S.claudeOk=true;refresh();}else b.disabled=false;});}
    if(act==='claudecheck'){S.claudeChecking=true;b.textContent='Checking…';b.disabled=true;const r=await api('/api/setup/check-claude',{});S.claudeChecking=false;S.claudeOk=!!r.ok;return refresh();}
    if(act==='toggleauto'){await api('/api/autopull',{enabled:!a.enabled});return refresh();}
    if(act==='edittimes'){S.editTimes=!S.editTimes;return refresh();}

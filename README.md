@@ -22,6 +22,19 @@ A **live demo** runs in your browser with made-up people. Click around the flipb
 
 To host your own copy of the demo, run `npm run demo`, then deploy the `demo-site/` folder to any static host. On Vercel, import this repository and it builds itself (see `vercel.json`).
 
+## Make it yours, and put a demo online (for builders, no coding needed)
+
+You don't have to know how to code. **Claude Code does the building.** Think of it as three steps, and you can stop at any one:
+
+1. **Use it.** Install it and set it up (above). Your real data stays on your laptop.
+2. **Make it yours.** Open the app folder in Claude Code and say what you want, in plain words: *"Change the colors to our brand."* *"Add a metric to the Calendar for screens per client."* *"Add support for Greenhouse."* Claude Code reads `CLAUDE.md`, which tells it how the app works and what it must never do. It shows you the result before it finishes.
+3. **Put a demo online.** A public demo uses **made-up people only**. Your real app, your clients and your candidates never leave your laptop.
+   - Make your own copy of this project on GitHub (the **Fork** button).
+   - Go to [vercel.com](https://vercel.com), choose **Add New, then Project**, and import your copy. Click **Deploy**. The settings are already in `vercel.json`. (Vercel will ask to connect to GitHub the first time.)
+   - Or, with Claude Code and the Vercel connector, just say: *"Deploy the demo of my copy to Vercel."* It will ask you before it publishes anything.
+
+Before you share the link, open it and click around. It should say **LIVE DEMO** at the bottom, and show only made-up people.
+
 ## Quick start
 
 You need **[Node.js](https://nodejs.org) 20 or newer** (the free "LTS" download). Google Chrome is needed only for the Ashby part. [Claude Code](https://claude.com/claude-code) is needed only for drafting write-ups.

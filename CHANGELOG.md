@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+- **Sign in with one click.** If Claude Code isn't signed in, Settings (and the first setup page) show a **Sign in** button. It starts Claude Code's own browser sign-in, then notices when you're done. No Terminal needed (Terminal stays as a fallback). Daily Screens never sees your password.
+- **"Before you start"** on the first setup page: a 30-second check of Claude Code and Chrome, with a fix button for each.
+- A new README and CLAUDE.md section for newcomers: use it, make it yours with Claude Code, and put a made-up-data demo online (Vercel).
+
 ## 0.5.1
 - Settings shows the made-up sample client when it's the only one, so you can see how a client's page looks. It isn't treated as something to connect.
 

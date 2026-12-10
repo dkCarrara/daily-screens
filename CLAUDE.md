@@ -164,6 +164,17 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
   pages, waits at least 45 seconds between pulls for a client, and reads at most 20 screens per pull. Keep it that way.
 - Don't claim it's undetectable. It's a real Chrome with the user's real login, at human pace, but nobody can promise it won't be noticed.
 
+## Helping a newcomer build on it and put a demo online
+- Assume they are new to all of this. One step at a time, plain words, explain any technical word the first time, confirm each step worked.
+- **Make it yours:** change the code in this folder, run `npm test`, show them the result in the running app, and only then say it's done.
+- **Putting a demo online** means the public demo only (`npm run demo` builds `demo-site/` from `sample-data/`; it contains made-up people and a pretend server that runs in the browser).
+  **Never put their real data, clients, candidates, transcripts or settings online.** The real app only runs on their own computer.
+- Steps: they fork the repo on GitHub, then either (a) import their fork on vercel.com (`vercel.json` has the build settings), or (b) you deploy for them with the
+  Vercel connector (`create_git_project` if the Vercel GitHub app is installed on their account; otherwise `create_deployment` with `gitSource` for a public repo).
+  **Ask before publishing anything public**, say what will be visible and at what address, and check afterwards that the page loads, shows LIVE DEMO, and only has made-up people.
+- Keep the demo and their real app separate in everything you say and do. The demo never reads their `data/` folder.
+- If Claude Code isn't signed in, Settings has a **Sign in** button (it runs Claude Code's own browser sign-in). Don't ask for passwords or codes.
+
 ## Never
 - Don't touch files outside this folder (except installing Node if it was missing).
 - Don't put real candidate data in files that are committed to a shared repository. (`data/` is git-ignored for this reason.)
