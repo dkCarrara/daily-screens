@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+- Settings shows the made-up sample client when it's the only one, so you can see how a client's page looks. It isn't treated as something to connect.
+
 ## 0.5.0
 - **A calmer Settings page** (was "Clients & jobs"). One clear **next step** at the top, then a short **"Is everything working?"** checklist: Claude Code, each client's Ashby, automatic checks, after-each-call, and the Carrara Ashby record. Every row has a plain **What's this?**, a green/orange status, and a button that fixes it. Your clients and jobs sit below, one client at a time.
 - The confusing "Ashby connector" and "API key" cards are gone from client pages. The Ashby connector reaches your company's own Ashby, so it only appears for the Carrara record. The Carrara Ashby page now says "Carrara's own Ashby, not a client's".

@@ -163,15 +163,16 @@ async function showManage(){
  $('#card').innerHTML='<div class="st"><p class="lead">Loading…</p></div>';
  const [clients,{jobs},{scripts},{prompts},auto,cfg,st]=await Promise.all([api('/api/clients'),api('/api/jobs'),api('/api/scripts'),api('/api/prompts'),api('/api/autopull'),api('/api/config'),api('/api/setup')]);
  const v=$('#ver');if(v)v.textContent='Daily Screens v'+st.version;
- const mine=clients.filter(c=>!c.sample&&c.key!=='carrara'),sample=clients.filter(c=>c.sample);
- const wins={};await Promise.all(mine.map(async c=>{try{wins[c.key]=await api('/api/window/'+c.key);}catch{wins[c.key]={open:false,signedIn:false};}}));
+ const real=clients.filter(c=>!c.sample&&c.key!=='carrara'),sample=clients.filter(c=>c.sample);
+ const mine=real.length?real:sample; // with only the made-up client, show it so you can see how a client looks
+ const wins={};await Promise.all(real.map(async c=>{try{wins[c.key]=await api('/api/window/'+c.key);}catch{wins[c.key]={open:false,signedIn:false};}}));
  if(!S.sel||!mine.some(c=>c.key===S.sel))S.sel=mine[0]?.key;
  const sel=mine.find(c=>c.key===S.sel);
  const jobsOf=c=>jobs.filter(j=>j.client===c.name).map(j=>{const role=j.roles?.[0]||j.title;return {role,sc:scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role)),pr:prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role))};});
  // ----- the one thing to do next -----
  let next=null;
  if(S.claudeOk===false)next={text:'Claude Code needs you to sign in',help:'Without it, Daily Screens can\'t read résumés or write your feedback.',btn:btn('claudeopen','How to fix','','primary')};
- for(const c of mine){if(next)break;const w=wins[c.key]||{};if((c.ats||'ashby')==='ashby'&&w.signedIn!==true)next={text:`Connect ${esc(c.name)}'s Ashby`,help:'You sign in once, in a separate window. That lets Daily Screens read your screens.',btn:btn('connect','Connect',`data-key="${esc(c.key)}"`,'primary')};}
+ for(const c of real){if(next)break;const w=wins[c.key]||{};if((c.ats||'ashby')==='ashby'&&w.signedIn!==true)next={text:`Connect ${esc(c.name)}'s Ashby`,help:'You sign in once, in a separate window. That lets Daily Screens read your screens.',btn:btn('connect','Connect',`data-key="${esc(c.key)}"`,'primary')};}
  for(const c of mine){if(next)break;for(const j of jobsOf(c)){if(!j.sc){next={text:`Add your interview script for ${esc(j.role)}`,help:`This is what shows on the left of your flipbook for ${esc(c.name)}.`,btn:btn('script',`Add script`,`data-key="${esc(c.key)}" data-role="${esc(j.role)}"`,'primary')};break;}if(!j.pr){next={text:`Add the feedback questions for ${esc(j.role)}`,help:'Daily Screens writes your feedback as an answer to each question on the client\'s form.',btn:btn('format',`Add questions`,`data-key="${esc(c.key)}" data-role="${esc(j.role)}"`,'primary')};break;}}}
  const banner=next?`<div class="st-next"><div class="st-next-tag">NEXT STEP</div><div class="st-next-main"><b>${next.text}</b><span>${next.help}</span></div>${next.btn}</div>`:`<div class="st-next ok"><div class="st-next-tag">ALL SET</div><div class="st-next-main"><b>You're set up.</b><span>Nothing needs your attention. Daily Screens is ready for your next screen.</span></div></div>`;
  // ----- is everything working? -----
@@ -179,7 +180,7 @@ async function showManage(){
   chip:S.claudeOk===true?chip('good','Signed in'):S.claudeOk===false?chip('warn','Needs sign-in'):chip('idle','Not checked yet'),actions:[btn('claudecheck',S.claudeChecking?'Checking…':'Check','data-x="1"')],
   extra:S.claudeOk===false?`<ol class="st-steps"><li>Open the <b>Terminal</b> app.</li><li>Type <code>claude</code> and press Return.</li><li>Type <code>/login</code> and sign in.</li><li>Come back here and click <b>Check</b>.</li></ol>`:'',
   why:'Daily Screens runs on your laptop and borrows your Claude Code sign-in to do its thinking. Nothing is sent anywhere except to your own Claude. If your sign-in expires, this row turns orange and tells you what to do.'});
- const ashbyRows=mine.map(c=>{const w=wins[c.key]||{},s2=winState(w);const notAshby=(c.ats||'ashby')!=='ashby';
+ const ashbyRows=real.map(c=>{const w=wins[c.key]||{},s2=winState(w);const notAshby=(c.ats||'ashby')!=='ashby';
   return stRow({kind:notAshby?'idle':s2.kind,ico:notAshby?'–':s2.ico,title:`${esc(c.name)}'s Ashby`,help:notAshby?`Auto-fill is built for Ashby. ${esc(c.name)} uses ${esc(c.ats)}.`:'Lets Daily Screens read your screens and fill the feedback form.',
    chip:notAshby?chip('idle','Not built yet'):chip(s2.kind,s2.text),actions:[notAshby?btn('atsprompt','Copy prompt for Claude Code','data-key="'+esc(c.key)+'"'):btn('connect',w.signedIn===true?'Reconnect':'Connect','data-key="'+esc(c.key)+'"')],
    why:notAshby?`Your flipbook and write-ups already work with ${esc(c.ats)}. Filling the form automatically needs Claude Code to add support. The button copies the exact request to give it.`:`Daily Screens uses a separate Chrome window (called <b>Robot Chrome</b>) that only it uses. You sign in to ${esc(c.name)}'s Ashby in it once, with your own login. It reads your screens and types your feedback, and it <b>never clicks Submit</b>. Your regular Chrome is never touched.`});}).join('');
@@ -195,7 +196,7 @@ async function showManage(){
   actions:[`<a class="st-btn" href="/#tab=carrara">${cfg.carraraEnabled?'Open settings':'Set up'}</a>`],
   why:'This is separate from the client\'s feedback form. It gives the team a record that outlasts any laptop. You preview and confirm every save, and nothing is sent without that.'});
  // ----- one client at a time -----
- const pills=mine.map(c=>`<button type="button" class="st-pill ${c.key===S.sel?'on':''}" style="--c:${esc(c.color)}" data-act="selclient" data-key="${esc(c.key)}">${esc(c.name)}</button>`).join('');
+ const pills=mine.map(c=>`<button type="button" class="st-pill ${c.key===S.sel?'on':''}" style="--c:${esc(c.color)}" data-act="selclient" data-key="${esc(c.key)}">${esc(c.name)}${c.sample?' (sample)':''}</button>`).join('');
  const detail=sel?`<div class="st-client" style="--c:${esc(sel.color)}"><div class="st-client-head"><span class="st-dot"></span><h3>${esc(sel.name)}</h3></div>
    <p class="st-sub">One job per role you recruit for. Each job has its own interview script and its own list of feedback questions.</p>
    ${jobsOf(sel).map(j=>`<div class="st-job"><div class="st-job-title">${esc(j.role)}</div><div class="st-job-parts">
@@ -209,7 +210,7 @@ async function showManage(){
   ${banner}
   <section class="st-block"><h2>Is everything working?</h2><p class="st-sub">Green means ready. Anything else has a button that fixes it.</p><div class="st-rows">${claudeRow}${ashbyRows}${autoRow}${afterRow}${carRow}</div></section>
   <section class="st-block"><h2>Your clients and jobs</h2><div class="st-pills">${pills}${btn('addclient','+ Add a client','','ghost')}</div>${detail}</section>
-  ${sample.length?`<section class="st-block st-sample"><b>Sample data is still here</b> (${sample.map(x=>esc(x.name)).join(', ')}). ${btn('rmsample','Remove sample data')}</section>`:''}</div>`;
+  ${sample.length&&real.length?`<section class="st-block st-sample"><b>Sample data is still here</b> (${sample.map(x=>esc(x.name)).join(', ')}). ${btn('rmsample','Remove sample data')}</section>`:''}</div>`;
  // ----- behaviour -----
  const byKey=k=>mine.find(c=>c.key===k);const refresh=()=>showManage();
  const upd=()=>{const el=$('#stprev');if(el&&$('#stt0'))el.textContent='→ '+autoTimes($('#stt0').value||'07:00',+$('#stn').value).map(fmt12).join(', ');};if($('#stt0')){upd();$('#stt0').oninput=upd;$('#stn').onchange=upd;}
