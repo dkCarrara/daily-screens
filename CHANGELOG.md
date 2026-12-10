@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- **Robot Chrome repairs itself.** If a client's Robot Chrome is running with every window closed, the app now opens a window on that client's Ashby and carries on, instead of failing with "Could not reach Robot Chrome". **Connect Ashby** does the same. The error, when it still can't, says exactly what to click.
+- **Remove a client.** Each client's page has a **Remove [client]…** link. It shows what would go (jobs, scripts, feedback prompts), keeps the screens and write-ups you've saved, and keeps a copy of what it removed in `data/removed/`. It never touches the client's Ashby. Carrara can't be removed.
+- Tests: window repair and client removal (35 in all).
+
 ## 0.3.4
 - `npm run autostart` (Mac): the login item now carries your normal PATH, so the app can find `claude` (for drafts and transcripts) and other tools when it starts at login.
 

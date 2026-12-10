@@ -180,7 +180,8 @@ async function showManage(){
      return `<div class="jobrow"><span class="chip job"><i>JOB PAGE</i>${esc(role)}</span>
       <div class="srow"><div><b>Interview script</b></div><span class="status ${sc?'good':''}">${sc?'✓ Saved':'Missing'}</span><button data-act="script" data-key="${esc(c.key)}" data-role="${esc(role)}">${sc?'Edit':'Add'}</button></div>
       <div class="srow"><div><b>Feedback form questions</b></div><span class="status ${pr?'good':''}">${pr?'✓ Saved':'Missing'}</span><button data-act="format" data-key="${esc(c.key)}" data-role="${esc(role)}">${pr?'Edit':'Add'}</button></div></div>`;}).join(''):'<p class="muted">No jobs yet.</p>'}
-    <button class="primary" data-act="addjob" data-key="${esc(c.key)}">+ Add a job for ${esc(c.name)}</button></div></section>`;};
+    <button class="primary" data-act="addjob" data-key="${esc(c.key)}">+ Add a job for ${esc(c.name)}</button></div>
+   <div class="rmrow"><button type="button" class="linkbtn" data-act="rmclient" data-key="${esc(c.key)}">Remove ${esc(c.name)}…</button></div></section>`;};
  $('#card').innerHTML=`<div class="card"><h2>Clients &amp; jobs</h2><p class="lead">Each client has its own page, and each job lives under its client. Pick the one you want to change.</p>
   ${mine.map(card).join('')||'<p class="muted">No clients yet.</p>'}${sample.length?`<div class="clientcard" style="--c:#c9a24a"><div class="chead"><span class="chip" style="--c:#8a6d1f"><i>SAMPLE</i>${sample.map(s=>esc(s.name)).join(', ')}</span><span class="muted">Made-up data so you can look around</span></div><div class="srow"><div><b>Done looking around?</b><div class="muted">Removes the sample client, job, script and candidates. Anything you added stays.</div></div><button id="rmsample">Remove sample data</button></div></div>`:''}
   <div class="actions"><button class="primary" id="addclient">+ Add a client</button></div></div>`;
@@ -191,6 +192,12 @@ async function showManage(){
  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const c=byKey(b.dataset.key),act=b.dataset.act,role=b.dataset.role;S.client=c;
   if(act==='methodprompt')return;
+  if(act==='rmclient'){
+   const info=await api('/api/setup/remove-client',{client:c.name});
+   const parts=[info.jobs&&`${info.jobs} job${info.jobs===1?'':'s'}`,info.scripts&&`${info.scripts} script${info.scripts===1?'':'s'}`,info.prompts&&`${info.prompts} feedback prompt${info.prompts===1?'':'s'}`].filter(Boolean);
+   const msg=`Remove ${c.name}?\n\nThis takes ${parts.length?parts.join(', '):'the client'} out of the app.\n${info.screensKept?`The ${info.screensKept} screen${info.screensKept===1?'':'s'} and write-ups you've already saved stay.\n`:''}A copy of what's removed is kept in your data/removed folder, so nothing is lost for good.\nIt doesn't touch ${c.name}'s Ashby.`;
+   if(!confirm(msg))return;
+   await api('/api/setup/remove-client',{client:c.name,confirm:true});showManage();return;}
   if(act==='atsprompt'){try{await navigator.clipboard.writeText(atsPrompt());b.textContent='Copied ✓';}catch{alert(atsPrompt());}return;}
   if(act==='connect'){b.disabled=true;b.textContent='Opening…';try{await api('/api/window/'+c.key+'/open',{});}catch(e){alert(e.message);}S.win=null;showManage();return;}
   if(act==='addjob'){S.job=null;S.i=4;render();return;}

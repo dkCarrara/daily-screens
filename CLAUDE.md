@@ -28,6 +28,7 @@ local apps, so explain plainly and do the work for them.
   - `/api/setup/script` `{client, role, text}` (role = the job title; `[name]`, `[company]`, `[city]` fill per candidate)
   - `/api/setup/prompt` `{client, role, fields: "Ashby form question titles, one per line", rules}`
   - `/api/setup/candidate` `{client, role, name, time, company, city, resume}` (adds a screen by hand)
+  - `/api/setup/remove-client` `{client, confirm}`: without `confirm:true` it only reports what would be removed (jobs, scripts, prompts, and how many saved screens stay). With it, it removes the client and its jobs, scripts and prompts, and keeps a copy in `data/removed/`. Saved screens and write-ups stay. Carrara can't be removed. Always show the user what would go and get their yes first.
   - `/api/setup/clear-sample` removes the made-up sample data (the Pied Piper client, its job, script, prompt and the two sample candidates; anything the user added stays). The app also shows a "Remove sample data" bar and button. If the user says "delete the sample data", call this, `/api/setup/finish` marks setup done.
   The app reads its files on every request, so changes show up when the user refreshes. No restart needed.
 - If the user pastes their client, job, script and form questions into Claude Code, do all of it through these calls, then tell

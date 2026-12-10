@@ -45,3 +45,5 @@ ul.check{list-style:none;padding:0;margin:8px 0}ul.check li{padding:7px 0;border
 .mtop{display:flex;align-items:center;gap:10px;justify-content:space-between}.mtag{font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:3px 10px;background:#ece6d9;color:#5d564d;white-space:nowrap}.mtag.good{background:#dcefe4;color:var(--ok)}
 .method button{margin-top:8px;padding:6px 14px;font-size:14px}
 .button-link{display:inline-block;font:700 16px 'Public Sans',sans-serif;border:1px solid var(--ink);border-radius:12px;padding:12px 22px;color:var(--ink);text-decoration:none;background:#fff}
+
+.rmrow{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);text-align:right}.linkbtn{background:none;border:0;color:#8a4a2e;text-decoration:underline;font:600 14px 'Public Sans',sans-serif;padding:4px;cursor:pointer}.linkbtn:hover{color:#b42318}
