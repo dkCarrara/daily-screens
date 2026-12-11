@@ -70,6 +70,7 @@
   if(q==='setup/me'){S.config.recruiter=String(b.recruiter||'').slice(0,100);S.config.noteTakerName=String(b.noteTakerName||'Granola');save();return [200,{ok:true}];}
   if(q==='setup/client'){const name=String(b.name||'').trim();if(!name)return err('Enter the client name.');const key=slug(name);if(S.clients.some(c=>c.key===key))return err('You already added that client.');
    const color=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#2563EB';const port=9340+S.clients.length;const c={key,name,color,logo:'',logoFill:false,chrome:darken(color),windowPort:port,ashbyUrl:'https://app.ashbyhq.com',ats:b.ats||'ashby'};S.clients.push(c);save();return [200,c];}
+  if(q==='setup/logo-preview')return [200,{ok:false}];
   if(q==='setup/client-brand'){const c=S.clients.find(x=>x.name===b.client||x.key===b.client);if(!c)return err('Choose a client.');if(/^#[0-9a-f]{6}$/i.test(b.color||'')){c.color=b.color;c.chrome=darken(b.color);}save();return [200,{ok:true,color:c.color,logo:c.logo||'',logoFound:b.logoUrl?false:undefined}];}
   if(q==='setup/job'){const c=S.clients.find(x=>x.name===b.client);if(!c)return err('Choose a client.');const title=String(b.title||'').trim();if(!title)return err('Enter the job title.');const k=slug(c.key+'-'+title);
    const j={slug:k,client:c.name,roles:[title],title,url:null,location:'',type:'',department:'',reportsTo:'',comp:'',summary:String(b.summary||''),needs:String(b.needs||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),process:[]};S.jobs=S.jobs.filter(x=>x.slug!==k);S.jobs.push(j);save();return [200,{slug:k,role:title}];}

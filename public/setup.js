@@ -181,6 +181,7 @@ const chip=(kind,text)=>`<span class="st-chip ${kind}">${esc(text)}</span>`;
 const stRow=o=>`<div class="st-row"><div class="st-ico ${o.kind}">${o.ico}</div><div class="st-main"><div class="st-title">${o.title}</div><div class="st-help">${o.help}</div>${o.extra||''}<details class="st-why"><summary>What's this?</summary><p>${o.why}</p></details></div><div class="st-side">${o.chip||''}${(o.actions||[]).join('')}</div></div>`;
 const btn=(act,label,data='',cls='')=>`<button type="button" class="st-btn ${cls}" data-act="${act}" ${data}>${label}</button>`;
 const winState=w=>w.signedIn===true?{kind:'good',ico:'✓',text:'Connected'}:w.open&&w.signedIn===false?{kind:'warn',ico:'!',text:'Needs sign-in'}:w.open?{kind:'warn',ico:'•',text:'Window open. Click Connect to check'}:{kind:'idle',ico:'○',text:'Not connected'};
+const lookCard=(name,color,logo)=>`<div class="lp"><span class="lp-tile">${logo?`<img src="${esc(logo)}" alt="">`:''}<b>${esc((name||'?').trim().charAt(0).toUpperCase())}</b></span><span class="lp-name" style="color:${esc(color)}">${esc(name||'')}</span><span class="lp-chip" style="background:${esc(color)}">Scheduled</span></div>`;
 async function showManage(){
  S.edit=true;clearInterval(S.pollTimer);S.i=-1;
  $('#steps').innerHTML='<div class="on"><b>⚙</b>Settings</div><div><a href="/" style="color:inherit">← Back to my day</a></div><div><a href="/setup" style="color:inherit">★ Run the setup wizard</a></div><div id="ver" class="muted" style="font-size:13px"></div>';
@@ -231,8 +232,9 @@ async function showManage(){
      <div><span>Interview script</span>${j.sc?chip('good','Saved'):chip('warn','Missing')}${btn('script',j.sc?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div>
      <div><span>Feedback questions</span>${j.pr?chip('good','Saved'):chip('warn','Missing')}${btn('format',j.pr?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div></div></div>`).join('')||'<p class="muted">No jobs yet.</p>'}
    ${btn('addjob','+ Add a job for '+esc(sel.name),`data-key="${esc(sel.key)}"`,'primary')}
-   <details class="st-more"><summary>Look and more</summary><div class="st-more-body">
-     <div class="st-inline"><label>Color <input type="color" id="stcol" value="${esc(sel.color)}"></label><label>Logo link <input type="text" id="stlogo" placeholder="https://…" size="30"></label>${btn('savebrand','Save look','data-key="'+esc(sel.key)+'"')}</div>
+   <details class="st-more" ${S.lookOpen===sel.key?'open':''}><summary>Look and more</summary><div class="st-more-body">
+     <p class="st-sub">How ${esc(sel.name)} looks in your app. Paste a link to their logo (right-click it on their website, choose Copy image address), pick a color, and check the preview before you save.</p><div id="lookprev" class="lp-box">${lookCard(sel.name,sel.color,sel.logo?sel.logo+'?v='+(S.lv||0):'')}</div>
+     <div class="st-inline"><label>Color <input type="color" id="stcol" value="${esc(sel.color)}"></label><label>Logo link <input type="text" id="stlogo" placeholder="${sel.logo?'A new link replaces the current logo':'https://…'}" size="30"></label>${btn('savebrand','Save look','data-key="'+esc(sel.key)+'"')}</div><p id="lookmsg" class="st-msg ${S.lookMsg?.bad?'bad':''}" role="status">${esc(S.lookMsg?.t||'')}</p>
      <div class="st-danger"><b>Remove ${esc(sel.name)}</b><span>Takes it, its jobs, scripts and feedback questions out of the app. Your saved screens and write-ups stay, and a copy is kept. It never touches ${esc(sel.name)}'s Ashby.</span>${btn('rmclient','Remove '+esc(sel.name)+'…','data-key="'+esc(sel.key)+'"','danger')}</div></div></details></div>`:'<p class="muted">Add your first client to get started.</p>';
  $('#card').innerHTML=`<div class="st"><header class="st-head"><h1>Settings</h1><p>Set things up once. Daily Screens does the rest. Anything unclear has a <b>What's this?</b> under it.</p></header>
   ${banner}
@@ -241,6 +243,9 @@ async function showManage(){
   ${sample.length&&real.length?`<section class="st-block st-sample"><b>Sample data is still here</b> (${sample.map(x=>esc(x.name)).join(', ')}). ${btn('rmsample','Remove sample data')}</section>`:''}</div>`;
  // ----- behaviour -----
  const byKey=k=>mine.find(c=>c.key===k);const refresh=()=>showManage();
+  const armImgs=()=>document.querySelectorAll('.lp-tile img').forEach(i=>{i.onerror=()=>i.remove();});armImgs();
+ if(S.lookScroll){S.lookScroll=0;$('details.st-more')?.scrollIntoView({block:'center'});}
+ if($('#stlogo')){const sel2=byKey(S.sel)||mine[0];let pic=null,timer=0,seq=0;const msg=(t,bad)=>{const m=$('#lookmsg');m.className='st-msg'+(bad?' bad':'');m.textContent=t;};const paint=()=>{const url=$('#stlogo').value.trim();$('#lookprev').innerHTML=lookCard(sel2.name,$('#stcol').value,url?(pic||''):(sel2.logo?sel2.logo+'?v='+(S.lv||0):''));armImgs();};const check=async()=>{const url=$('#stlogo').value.trim(),n=++seq;pic=null;if(!url){paint();msg('');return;}if(!/^https:\/\//i.test(url)){paint();msg('The link should start with https://',1);return;}msg('Checking that link…');try{const r=await api('/api/setup/logo-preview',{url});if(n!==seq)return;pic=r.ok?r.dataUrl:null;paint();msg(r.ok?'This is how it will look. Click Save look to keep it.':"That link doesn't load as a picture. Right-click the logo on their website and choose Copy image address.",!r.ok);}catch{if(n===seq){paint();msg("Couldn't check that link.",1);}}};$('#stlogo').oninput=()=>{clearTimeout(timer);pic=null;paint();timer=setTimeout(check,600);};$('#stcol').oninput=paint;}
  const upd=()=>{const el=$('#stprev');if(el&&$('#stt0'))el.textContent='→ '+autoTimes($('#stt0').value||'07:00',+$('#stn').value).map(fmt12).join(', ');};if($('#stt0')){upd();$('#stt0').oninput=upd;$('#stn').onchange=upd;}
  document.querySelectorAll('#card [data-act]').forEach(b=>b.onclick=async()=>{
   const act=b.dataset.act,c=byKey(b.dataset.key),role=b.dataset.role;
@@ -255,7 +260,7 @@ async function showManage(){
    if(act==='toggledraft'){await api('/api/autopull',{afterCall:{draft:!ac.draft,fetch:ac.draft?ac.fetch:true}});return refresh();}
    if(act==='connect'){b.disabled=true;b.textContent='Opening…';await api('/api/window/'+c.key+'/open',{});return refresh();}
    if(act==='atsprompt'){S.client=c;try{await navigator.clipboard.writeText(atsPrompt());b.textContent='Copied ✓';}catch{alert(atsPrompt());}return;}
-   if(act==='savebrand'){await api('/api/setup/client-brand',{client:c.name,color:$('#stcol').value,logoUrl:$('#stlogo').value.trim()||undefined});return refresh();}
+   if(act==='savebrand'){const url=$('#stlogo').value.trim();b.disabled=true;b.textContent='Saving…';const r=await api('/api/setup/client-brand',{client:c.name,color:$('#stcol').value,logoUrl:url||undefined});S.lookOpen=c.key;S.lookScroll=1;S.lv=Date.now();S.lookMsg=url&&r.logoFound===false?{bad:1,t:"Color saved, but I couldn't download a logo from that link. Try another: right-click the logo on their website and choose Copy image address."}:{t:url?'Saved. This logo and color are now used for '+c.name+' everywhere in the app.':'Saved.'};return refresh();}
    if(act==='rmsample'){if(!confirm('Remove the sample client, job, script and candidates?\n\nAnything you added yourself stays.'))return;await api('/api/setup/clear-sample',{});return refresh();}
    if(act==='addclient'){S.client=null;S.job=null;S.i=2;S.edit=true;return render();}
    if(act==='rmclient'){
