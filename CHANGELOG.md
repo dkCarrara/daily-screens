@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5
+- **Fix: later screens were filed under today.** Ashby's Upcoming page has an "Upcoming" section (screens after tomorrow) that the app didn't recognise, so those screens landed on today. Each row's own date is now read ("Mon, Dec 14, 2026"), past rows ("14h ago") are skipped, and a row with no clear day is skipped, never guessed.
+- A check that includes tomorrow now reads up to the next weekday, so on a Friday afternoon it picks up Monday's screens.
+
 ## 0.5.4
 - **Fix: Granola (and the Carrara Ashby connector) never loaded.** Claude Code only loads connector tools through its tool search, and the app had switched that off, so transcripts came back empty. It stays on now, for connector calls only.
 

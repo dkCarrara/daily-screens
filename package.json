@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.mjs",
     "autostart": "node scripts/autostart.mjs",
-    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs test/after-call.test.mjs test/demo.test.mjs test/data.test.mjs test/client-window.test.mjs test/remove-client.test.mjs test/claude-auth.test.mjs",
+    "test": "node --test test/metrics.test.mjs test/scheduler.test.mjs test/after-call.test.mjs test/demo.test.mjs test/data.test.mjs test/client-window.test.mjs test/remove-client.test.mjs test/claude-auth.test.mjs test/day-rows.test.mjs",
     "demo": "node scripts/build-demo.mjs"
   },
   "dependencies": {
@@ -20,5 +20,5 @@
   "engines": {
     "node": ">=20"
   },
-  "version": "0.5.4"
+  "version": "0.5.5"
 }

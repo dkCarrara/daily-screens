@@ -57,6 +57,7 @@ Two different things, with different needs. Explain them plainly and do the chec
   Carrara calendar) is not read. If a screen isn't in the client's Upcoming, add it by hand.
 - It needs the client's Ashby connected in Robot Chrome (Settings → the client → **Connect Ashby**, then they sign in) and the
   user's Claude Code signed in. That's all.
+- Which day a screen belongs to comes from its row: rows after tomorrow carry their own date, today's and tomorrow's come from the heading, past rows ("14h ago") and rows with no clear day are skipped. Never guess a day. "Include tomorrow" reads up to the next weekday (a Friday check also reads Monday).
 - If it fails: check Robot Chrome is open and signed in (`GET /api/window/<client-key>`), and that Claude Code works (`claude -p "hi"`).
 - It only works for Ashby clients. Other ATSs: see "Other applicant tracking systems". Adding a screen by hand always works.
 
