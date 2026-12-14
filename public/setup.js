@@ -86,6 +86,7 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <div class="help">Auto-fill is built for <b>Ashby</b>. The flipbook and write-up work with <b>any</b> ATS. For another one, Claude Code can add auto-fill later, and we'll give you the exact prompt.</div>
   <label>Client color <small>the app turns this color whenever you're working on this client</small></label><div class="row"><input type="color" id="cc" value="${esc(S.client?.color||'#2563EB')}"></div>
   <label>Logo image link <small>optional. Right-click their logo on their website and copy the image address. Skip it and the app shows the first letter.</small></label><input type="text" id="cl" placeholder="https://…">
+  <div class="lp-box" id="wzprev"></div><div class="st-msg" id="wzmsg"></div>
   <div class="help">Don't want to hunt for the logo and color? Use <b>Tell Claude Code</b> on the first screen. It finds them for you, and falls back to a neutral blue if it can't.</div>
   ${errBox()}<div class="actions"><button id="back">Back</button><button class="primary grow" id="next">${S.client?'Next':'Create this client'}</button></div>`;},
  ashby(){const w=S.win||{};
@@ -154,6 +155,7 @@ function bind(){
  const step=S.i===-2?'claudepath':STEPS[S.i][0];
  if(step==='welcome')loadReadiness();
  if(step==='you')next(async()=>{const recruiter=val('rec'),noteTakerName=val('nt');await api('/api/setup/me',{recruiter,noteTakerName});S.me={recruiter,noteTakerName};go(2);});
+ if(step==='client'){let pic=null,timer=0,seq=0;const msg=(t,bad)=>{const m=$('#wzmsg');m.className='st-msg'+(bad?' bad':'');m.textContent=t;};const paint=()=>{$('#wzprev').innerHTML=lookCard(val('cn')||'Your client',$('#cc').value,pic||'');document.querySelectorAll('#wzprev .lp-tile img').forEach(i=>{i.onerror=()=>i.remove();});};const check=async()=>{const url=$('#cl').value.trim(),n=++seq;pic=null;if(!url){paint();msg('');return;}if(!/^https:\/\//i.test(url)){paint();msg('The link should start with https://',1);return;}msg('Checking that link…');try{const r=await api('/api/setup/logo-preview',{url});if(n!==seq)return;pic=r.ok?r.dataUrl:null;paint();msg(r.ok?'This is how it will look.':"That link doesn't load as a picture. Right-click the logo on their website and choose Copy image address.",!r.ok);}catch{if(n===seq){paint();msg("Couldn't check that link.",1);}}};$('#cl').oninput=()=>{clearTimeout(timer);pic=null;paint();timer=setTimeout(check,600);};$('#cc').oninput=paint;$('#cn').oninput=paint;paint();}
  if(step==='client')next(async()=>{if(S.client&&val('cn')===S.client.name){go(3);return;}S.client=await api('/api/setup/client',{name:val('cn'),color:val('cc'),logoUrl:val('cl'),ats:val('cats')});S.job=null;S.script=null;S.format=null;S.edit?showManage():go(3);});
  if(step==='ashby'&&S.client.ats&&S.client.ats!=='ashby'){b('copyats',async()=>{const t=$('#atsp');try{await navigator.clipboard.writeText(t.value);$('#copyats').textContent='Copied ✓';}catch{t.select();}});next(async()=>go(4));}
  else if(step==='ashby'){

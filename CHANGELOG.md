@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.7
+- **Setup wizard: preview the client's logo and color as you add them.** The "Client page" step shows the logo, name and color card as you paste the link, and says if the link isn't a picture.
+
 ## 0.5.6
 - **Client logo and color: see it before you save.** In Settings, Look and more shows a live preview (logo, name and color) as you paste the link, checks the link really is a picture, and after Save look it stays open, scrolls to the preview and says what happened (or why the logo couldn't be downloaded).
 
