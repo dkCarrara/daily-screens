@@ -118,3 +118,19 @@ button.screen.mini{display:flex;align-items:center;gap:10px;padding:8px 10px;mar
 .role-warn{margin:8px 12px;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0b35a;color:#6b3d00;font-size:14px}
 .role-warn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
 .carrara-status.bad{color:#8a3b00}.carrara-status.ok{color:#14532d}
+/* Rail cards, quieter (design only). Day headers become light labels, upcoming screens become clean one-line rows. */
+.day-group-head{background:transparent;border:0;border-bottom:1px solid #e6e0d4;border-radius:0;padding:10px 4px 7px;margin:4px 0 2px;font-size:13px;font-weight:600;color:#3a352e}
+.day-group-head:hover:enabled{filter:none;color:#000}
+.day-group-head b{background:none;color:#8a8378;min-width:0;padding:0;font-weight:600}
+.day-group-head.past{background:transparent;color:#8a8378}.day-group-head.past b{background:none}
+.day-group-head i{font-size:11px}
+.day-group{margin:0 0 8px;border:0;padding:0}
+button.screen.mini{position:relative;gap:12px;padding:9px 8px 9px 14px;margin:0;border:0;border-radius:7px;background:transparent;box-shadow:none}
+button.screen.mini::before{content:'';position:absolute;left:4px;top:13px;bottom:13px;width:3px;border-radius:2px;background:var(--brand-line)}
+button.screen.mini:hover:enabled{filter:none;background:#f3efe7}
+button.screen.mini.selected{background:white;box-shadow:0 1px 6px #2e2b2b12}
+.mini-time{min-width:58px;font-size:11px;color:#8a8378}
+.mini-who{min-width:0}.mini-who strong{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-who small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen.mini .status:not(.done){display:none}
+.screen.mini .status{padding:3px 7px;font-size:10px}
