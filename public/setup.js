@@ -106,13 +106,26 @@ Steps: use the app's setup API (see CLAUDE.md) to create the client, the job, th
   <textarea id="st" placeholder="## Open&#10;&quot;Hi [name], thanks for making the time.&quot;&#10;&#10;## Question 1&#10;&quot;Tell me about…&quot;">${esc(S.script?.text||'')}</textarea>
   <div class="help">No script yet? Skip this. You can paste one later from the Settings page. Or ask Claude Code: "write me a phone-screen script for ${esc(S.job.role)}".</div>${errBox()}
   <div class="actions"><button id="back">Back</button><button id="skipst">Skip for now</button><button class="primary grow" id="next">Save script</button></div>`;},
- format(){return `${crumb()}${where('job',S.job.role)}<h2>Feedback form questions</h2><p class="lead">After a call, the app drafts your write-up as <b>one answer per question on ${esc(S.client.name)}'s Ashby feedback form</b>. Tell it what those questions are, in order.</p>
-  <div class="help"><b>Every client's form is different</b>, and so is every job's. So each job keeps its own list. The easy way: in the <b>Robot Chrome</b> window, open this job's feedback form in ${esc(S.client.name)}'s Ashby (click <b>Add Feedback</b> or <b>Edit</b>), then click the button. The app reads the question titles. It doesn't type anything or submit.<div style="margin-top:10px"><button type="button" id="readform">Read the questions from Ashby</button> <span id="rfmsg" class="muted"></span></div></div>
-  <label>The question titles from the Ashby form <small>one per line. Or paste them yourself.</small></label>
-  <textarea id="ft" placeholder="Feedback / Raw Notes&#10;Recruiter Feedback&#10;Compensation Expectations&#10;Candidate Location">${esc(S.format?.fields||'')}</textarea>
-  <label>Any rules of your own? <small>optional, in plain words</small></label><textarea id="fr" style="min-height:80px" placeholder="e.g. Always quote the candidate's comp number exactly.">${esc(S.format?.rules||'')}</textarea>
-  <div class="help">Open any feedback form for this client in Ashby and copy the question titles. Never paste a candidate's name or notes here. These are just the form's labels.</div>${errBox()}
-  <div class="actions"><button id="back">Back</button><button id="skipft">Skip for now</button><button class="primary grow" id="next">Save</button></div>`;},
+ format(){const ex=`Feedback / Raw Notes
+Recruiter Feedback
+Technical Depth (score)
+Compensation Expectations
+Candidate Location
+Work Authorization`;return `${crumb()}${where('job',S.job.role)}<h2>How you write feedback</h2><p class="lead">After a call, the app drafts your write-up as <b>one answer per question on ${esc(S.client.name)}'s Ashby feedback form</b>, in your style. Two quick things to set: the form's questions, and how you like to write.</p>
+  <div id="exist"></div>
+  <h3 class="st-h">1. The form's questions</h3>
+  <div class="help">Every client's form is different, and so is every job's, so each job keeps its own list. The easy way: in the <b>Robot Chrome</b> window, open this job's feedback form in ${esc(S.client.name)}'s Ashby (click <b>Add Feedback</b> or <b>Edit</b>), then click the button. It reads the question titles. It doesn't type anything or submit.<div style="margin-top:10px"><button type="button" id="readform">Read the questions from Ashby</button> <span id="rfmsg" class="muted"></span></div></div>
+  <label>The question titles <small>one per line, in form order. Add <b>(score)</b> to the end of a scored field and the app writes the evidence but leaves the score to you.</small></label>
+  <textarea id="ft" style="min-height:150px">${esc(S.format?.fields||ex)}</textarea>
+  ${S.format?.fields?'':'<div class="help">That list is only an example. Replace it with your form\'s questions, or click the button above to read them.</div>'}
+  <h3 class="st-h">2. How you like to write</h3>
+  <label class="chk"><input type="radio" name="sty" value="template" ${S.format?.style==='mine'?'':'checked'}> <span><b>Start from a template.</b> Plain, direct recruiter-screen feedback: evidence over opinion, quotes word for word, (+) and (–) lines, scores left to you. A good default.</span></label>
+  <label class="chk"><input type="radio" name="sty" value="mine" ${S.format?.style==='mine'?'checked':''}> <span><b>Use my own style.</b> Paste how you write (your rules, an example write-up, or the text of a Claude skill), or drop the file here.</span></label>
+  <div id="stybox" style="display:${S.format?.style==='mine'?'block':'none'}"><textarea id="fst" style="min-height:140px" placeholder="e.g. First person. Short sentences. Lead with the one thing the hiring manager needs. Here is an example of a write-up I like: …">${esc(S.format?.styleText||'')}</textarea>
+   <div class="row"><input type="file" id="fsf" accept=".md,.txt,.skill,.markdown"> <span id="fsm" class="muted"></span></div><div class="help">Accepts .md, .txt or a Claude <b>.skill</b> file. Don't paste a candidate's name or notes. This is your style, not a screen.</div></div>
+  <label>Any extra rules? <small>optional, in plain words</small></label><textarea id="fr" style="min-height:70px" placeholder="e.g. Always quote the candidate's comp number exactly.">${esc(S.format?.rules||'')}</textarea>
+  <details class="st-more"><summary>Preview what Claude will be told</summary><div class="help" id="fpmsg">Click "Preview" to see the exact instructions.</div><button type="button" id="fprev">Preview</button><pre id="fpre" class="st-pre"></pre></details>
+  ${errBox()}<div class="actions"><button id="back">Back</button><button id="skipft">Skip for now</button><button class="primary grow" id="next">Save my write-up style</button></div>`;},
  screen(){return `${crumb()}${where('job',S.job.role)}<h2>Add your first screen</h2><p class="lead">Add one candidate by hand to see your flipbook with your own script. (Later, "Fetch my day" can pull them from your calendar if you've connected it in Claude.)</p>
   <div class="row"><div style="flex:1"><label>Candidate name</label><input type="text" id="an"></div><div style="flex:1"><label>Call time <small>optional</small></label><input type="text" id="at" placeholder="10:00 AM"></div></div>
   <div class="row"><div style="flex:1"><label>Current company</label><input type="text" id="ac"></div><div style="flex:1"><label>City</label><input type="text" id="ay"></div></div>
@@ -165,7 +178,16 @@ function bind(){
  }
  if(step==='job')next(async()=>{const r=await api('/api/setup/job',{client:S.client.name,title:val('jt'),needs:val('jn'),summary:val('js')});S.job={role:r.role,slug:r.slug,needs:val('jn'),summary:val('js')};S.script=null;S.format=null;after(5);});
  if(step==='script'){b('skipst',()=>after(6));next(async()=>{await api('/api/setup/script',{client:S.client.name,role:S.job.role,text:val('st')});S.script={text:val('st')};after(6);});}
- if(step==='format'){b('readform',async()=>{const btn=$('#readform'),msg=$('#rfmsg');btn.disabled=true;msg.textContent='Reading…';try{const r=await api('/api/setup/read-form',{client:S.client.name});$('#ft').value=r.titles.join('\n');msg.textContent='Found '+r.count+' questions. Check them below.';}catch(e){msg.textContent=e.message;}btn.disabled=false;});b('skipft',()=>after(7));next(async()=>{await api('/api/setup/prompt',{client:S.client.name,role:S.job.role,fields:val('ft'),rules:val('fr')});S.format={fields:val('ft'),rules:val('fr')};after(7);});}
+ if(step==='format'){
+  let replace=false;
+  const pay=()=>({client:S.client.name,role:S.job.role,fields:val('ft'),rules:val('fr'),styleText:document.querySelector('input[name=sty]:checked').value==='mine'?val('fst'):'',replace});
+  api('/api/setup/prompt-exists',{client:S.client.name,role:S.job.role}).then(r=>{if(!r.exists)return;$('#exist').innerHTML='<div class="help"><b>You already have a write-up style for this job</b> ('+r.chars.toLocaleString()+' characters). Saving here replaces it with a generic one, and the old one is kept in <code>data/removed</code>. <label class="chk"><input type="checkbox" id="repl"> <span>Replace it</span></label><div style="margin-top:8px">If it is already how you want it, click <b>Skip for now</b>.</div></div>';$('#repl').onchange=()=>{replace=$('#repl').checked;};}).catch(()=>{});
+  document.querySelectorAll('input[name=sty]').forEach(r=>r.onchange=()=>{$('#stybox').style.display=document.querySelector('input[name=sty]:checked').value==='mine'?'block':'none';});
+  $('#fsf').onchange=async()=>{const file=$('#fsf').files[0];if(!file)return;try{const t=await readStyleFile(file);$('#fst').value=t;$('#fsm').textContent='Loaded '+file.name+'. Check it below.';}catch(e){$('#fsm').textContent=e.message;}};
+  b('readform',async()=>{const btn=$('#readform'),msg=$('#rfmsg');btn.disabled=true;msg.textContent='Reading…';try{const r=await api('/api/setup/read-form',{client:S.client.name});$('#ft').value=r.titles.join('\n');msg.textContent='Found '+r.count+' questions. Check them below.';}catch(e){msg.textContent=e.message;}btn.disabled=false;});
+  b('fprev',async()=>{try{const r=await api('/api/setup/prompt-preview',pay());$('#fpre').textContent=r.instructions;$('#fpmsg').textContent='This is the exact text Claude gets, plus the transcript.';}catch(e){$('#fpmsg').textContent=e.message;}});
+  b('skipft',()=>after(7));
+  next(async()=>{const p=pay();await api('/api/setup/prompt',p);S.format={fields:p.fields,rules:p.rules,style:p.styleText?'mine':'template',styleText:p.styleText};after(7);});}
  if(step==='screen'){b('skipsc',()=>after(8));next(async()=>{await api('/api/setup/candidate',{client:S.client.name,role:S.job.role,name:val('an'),time:val('at'),company:val('ac'),city:val('ay'),resume:val('ar')});S.screen=val('an');after(8);});}
  if(step==='record'){b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}}); next(async()=>go(9));}
  if(step==='auto'){const upd=()=>{const t=autoTimes($('#at0').value||'07:00',+$('#an0').value);$('#autoprev').innerHTML='Checks at about <b>'+t.map(fmt12).join(', ')+'</b>.';};upd();$('#at0').oninput=upd;$('#an0').onchange=upd;
@@ -183,6 +205,24 @@ const chip=(kind,text)=>`<span class="st-chip ${kind}">${esc(text)}</span>`;
 const stRow=o=>`<div class="st-row"><div class="st-ico ${o.kind}">${o.ico}</div><div class="st-main"><div class="st-title">${o.title}</div><div class="st-help">${o.help}</div>${o.extra||''}<details class="st-why"><summary>What's this?</summary><p>${o.why}</p></details></div><div class="st-side">${o.chip||''}${(o.actions||[]).join('')}</div></div>`;
 const btn=(act,label,data='',cls='')=>`<button type="button" class="st-btn ${cls}" data-act="${act}" ${data}>${label}</button>`;
 const winState=w=>w.signedIn===true?{kind:'good',ico:'✓',text:'Connected'}:w.open&&w.signedIn===false?{kind:'warn',ico:'!',text:'Needs sign-in'}:w.open?{kind:'warn',ico:'•',text:'Window open. Click Connect to check'}:{kind:'idle',ico:'○',text:'Not connected'};
+/* Reads a style file the recruiter drops in: plain text, or a Claude .skill (a zip holding SKILL.md). */
+async function readStyleFile(file){
+ if(file.size>2e6)throw new Error('That file is too big.');
+ const buf=new Uint8Array(await file.arrayBuffer());
+ if(buf[0]!==0x50||buf[1]!==0x4b)return new TextDecoder().decode(buf).slice(0,20000);
+ const dv=new DataView(buf.buffer);let i=0;
+ while(i+30<buf.length&&dv.getUint32(i,true)===0x04034b50){
+  const method=dv.getUint16(i+8,true),csize=dv.getUint32(i+18,true),nlen=dv.getUint16(i+26,true),xlen=dv.getUint16(i+28,true);
+  const name=new TextDecoder().decode(buf.slice(i+30,i+30+nlen)),start=i+30+nlen+xlen;
+  if(/(^|\/)SKILL\.md$/.test(name)){
+   const data=buf.slice(start,start+csize);let out;
+   if(method===0)out=data;else if(method===8)out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else throw new Error("Couldn't open that skill file.");
+   return new TextDecoder().decode(out).replace(/^---[\s\S]*?---\s*/,'').slice(0,20000);
+  }
+  if(!csize)break;i=start+csize;
+ }
+ throw new Error('No SKILL.md found in that file. Paste the text instead.');
+}
 const lookCard=(name,color,logo)=>`<div class="lp"><span class="lp-tile">${logo?`<img src="${esc(logo)}" alt="">`:''}<b>${esc((name||'?').trim().charAt(0).toUpperCase())}</b></span><span class="lp-name" style="color:${esc(color)}">${esc(name||'')}</span><span class="lp-chip" style="background:${esc(color)}">Scheduled</span></div>`;
 async function showManage(){
  S.edit=true;clearInterval(S.pollTimer);S.i=-1;

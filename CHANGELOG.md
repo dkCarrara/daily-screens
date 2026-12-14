@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.8
+- **Guided write-up style step.** The wizard's feedback step now has two parts: the form's questions (a "(score)" tag marks scored fields, which get an evidence comment and no score) and how you like to write. Start from a template, or paste your own style, or drop a .md, .txt or Claude .skill file. A Preview shows the exact instructions Claude will get.
+- **Saving over an existing write-up style now asks first.** If the job already has one, you tick "Replace it", and the old one is kept in data/removed.
+
 ## 0.5.7
 - **Setup wizard: preview the client's logo and color as you add them.** The "Client page" step shows the logo, name and color card as you paste the link, and says if the link isn't a picture.
 
