@@ -223,6 +223,13 @@ async function readStyleFile(file){
  }
  throw new Error('No SKILL.md found in that file. Paste the text instead.');
 }
+const carPicker=(sel,j)=>{const p=S.carPick;if(!p||p.key!==sel.key||p.role!==j.role)return '';
+ if(!p.jobs)return `<div class="st-car"><span class="muted">${esc(p.msg||"Loading Carrara's jobs…")}</span></div>`;
+ const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();const cur=j.cj?.id||p.jobs.find(x=>norm(x.title)===norm(j.role))?.id||'';
+ const has=!!p.jobs.length&&(cur||p.jobs.some(x=>norm(x.title)===norm(j.role)));
+ return `<div class="st-car"><label>Which Carrara job is this role? <select id="carsel"><option value="">Choose a job…</option>${p.jobs.map(x=>`<option value="${esc(x.id)}" ${x.id===cur?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
+  ${btn('savecar','Save match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`,'primary')} ${j.cj?btn('clearcar','Remove match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`):''} ${btn('carjob','Refresh list',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}
+  ${has?'':`<div class="help">There's no job called <b>${esc(j.role)}</b> in Carrara's Ashby. The app never creates jobs, so create it there first (Jobs, then New job), then click <b>Refresh list</b>.</div>`}</div>`;};
 const lookCard=(name,color,logo)=>`<div class="lp"><span class="lp-tile">${logo?`<img src="${esc(logo)}" alt="">`:''}<b>${esc((name||'?').trim().charAt(0).toUpperCase())}</b></span><span class="lp-name" style="color:${esc(color)}">${esc(name||'')}</span><span class="lp-chip" style="background:${esc(color)}">Scheduled</span></div>`;
 async function showManage(){
  S.edit=true;clearInterval(S.pollTimer);S.i=-1;
@@ -238,7 +245,7 @@ async function showManage(){
  const wins={};await Promise.all(real.map(async c=>{try{wins[c.key]=await api('/api/window/'+c.key);}catch{wins[c.key]={open:false,signedIn:false};}}));
  if(!S.sel||!mine.some(c=>c.key===S.sel))S.sel=mine[0]?.key;
  const sel=mine.find(c=>c.key===S.sel);
- const jobsOf=c=>jobs.filter(j=>j.client===c.name).map(j=>{const role=j.roles?.[0]||j.title;return {role,sc:scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role)),pr:prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role))};});
+ const jobsOf=c=>jobs.filter(j=>j.client===c.name).map(j=>{const role=j.roles?.[0]||j.title;return {role,cj:j.carraraJob,sc:scripts.find(x=>x.client===c.name&&(x.roles||[]).includes(role)),pr:prompts.find(x=>x.client===c.name&&(x.roles||[]).includes(role))};});
  // ----- the one thing to do next -----
  let next=null;
  if(S.claudeOk===false)next={text:S.claudeMissing?'Claude Code isn\'t installed':'Claude Code needs you to sign in',help:S.claudeMissing?'Daily Screens uses it to read résumés and write your feedback. Ask Claude Code to install it.':'Without it, Daily Screens can\'t read résumés or write your feedback. One click, then approve in your browser.',btn:S.claudeMissing?'':btn('claudesignin','Sign in','','primary')};
@@ -272,7 +279,8 @@ async function showManage(){
    <p class="st-sub">One job per role you recruit for. Each job has its own interview script and its own list of feedback questions.</p>
    ${jobsOf(sel).map(j=>`<div class="st-job"><div class="st-job-title">${esc(j.role)}</div><div class="st-job-parts">
      <div><span>Interview script</span>${j.sc?chip('good','Saved'):chip('warn','Missing')}${btn('script',j.sc?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div>
-     <div><span>Feedback questions</span>${j.pr?chip('good','Saved'):chip('warn','Missing')}${btn('format',j.pr?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div></div></div>`).join('')||'<p class="muted">No jobs yet.</p>'}
+     <div><span>Feedback questions</span>${j.pr?chip('good','Saved'):chip('warn','Missing')}${btn('format',j.pr?'Edit':'Add',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div>
+     <div><span>Carrara job <i class="st-tip" tabindex="0" title="Candidates you pull for this role are added to this job in Carrara's Ashby. The app never creates a job. If it isn't there, create it in Carrara's Ashby first (Jobs, then New job), then match it here.">?</i></span>${j.cj?chip('good',j.cj.title):chip('warn','Not matched')}${btn('carjob',j.cj?'Change':'Match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}</div></div>${carPicker(sel,j)}</div>`).join('')||'<p class="muted">No jobs yet.</p>'}
    ${btn('addjob','+ Add a job for '+esc(sel.name),`data-key="${esc(sel.key)}"`,'primary')}
    <details class="st-more" ${S.lookOpen===sel.key?'open':''}><summary>Look and more</summary><div class="st-more-body">
      <p class="st-sub">How ${esc(sel.name)} looks in your app. Paste a link to their logo (right-click it on their website, choose Copy image address), pick a color, and check the preview before you save.</p><div id="lookprev" class="lp-box">${lookCard(sel.name,sel.color,sel.logo?sel.logo+'?v='+(S.lv||0):'')}</div>
@@ -293,6 +301,9 @@ async function showManage(){
   const act=b.dataset.act,c=byKey(b.dataset.key),role=b.dataset.role;
   try{
    if(act==='selclient'){S.sel=b.dataset.key;return refresh();}
+   if(act==='carjob'){S.carPick={key:c.key,role,jobs:null};refresh();try{const r=await api('/api/setup/carrara-jobs',{});S.carPick={key:c.key,role,jobs:r.jobs};}catch(e){S.carPick={key:c.key,role,jobs:null,msg:e.message};}return refresh();}
+   if(act==='savecar'){const id=$('#carsel').value;if(!id){alert("Choose the Carrara job first.");return;}const t=$('#carsel').selectedOptions[0].textContent;await api('/api/setup/job-carrara',{client:c.name,role,jobId:id,jobTitle:t});S.carPick=null;return refresh();}
+   if(act==='clearcar'){await api('/api/setup/job-carrara',{client:c.name,role});S.carPick=null;return refresh();}
    if(act==='claudesignin'){b.disabled=true;return signInFlow($('#signmsg'),ok=>{if(ok){S.claudeOk=true;refresh();}else b.disabled=false;});}
    if(act==='claudecheck'){S.claudeChecking=true;b.textContent='Checking…';b.disabled=true;const r=await api('/api/setup/check-claude',{});S.claudeChecking=false;S.claudeOk=!!r.ok;return refresh();}
    if(act==='toggleauto'){await api('/api/autopull',{enabled:!a.enabled});return refresh();}

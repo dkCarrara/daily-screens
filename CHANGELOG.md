@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.9
+- **Match each role to its Carrara job.** In Settings, each job has a "Carrara job" row. Match it to a job in Carrara's Ashby (the app reads the list once, when you click). Candidates pulled for that role are then added to that job, not just saved as a loose candidate. An existing application on that job is reused. The app never creates a job: if it isn't in Carrara's Ashby, the row tells you to create it there first, then click Refresh list. Roles with no match behave as before.
+
 ## 0.5.8
 - **Guided write-up style step.** The wizard's feedback step now has two parts: the form's questions (a "(score)" tag marks scored fields, which get an evidence comment and no score) and how you like to write. Start from a template, or paste your own style, or drop a .md, .txt or Claude .skill file. A Preview shows the exact instructions Claude will get.
 - **Saving over an existing write-up style now asks first.** If the job already has one, you tick "Replace it", and the old one is kept in data/removed.
