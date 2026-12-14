@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.13
+- A candidate being added to Carrara for the first time is attached to the matched job whatever the screen date. Candidates already in Carrara only get attached if their screen is today or later.
+
 ## 0.5.12
 - The Carrara job picker lists the client's own jobs first (Carrara names them "[Client] Title") and preselects the closest match, ignoring level words, so "Senior Software Engineer" finds "[January] Software Engineer".
 
