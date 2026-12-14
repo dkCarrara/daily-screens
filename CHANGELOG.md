@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.10
+- Matching a Carrara job now says plainly when it can't reach Carrara's Ashby (for example the Ashby connector isn't connected in claude.ai), instead of showing an empty list.
+
 ## 0.5.9
 - **Match each role to its Carrara job.** In Settings, each job has a "Carrara job" row. Match it to a job in Carrara's Ashby (the app reads the list once, when you click). Candidates pulled for that role are then added to that job, not just saved as a loose candidate. An existing application on that job is reused. The app never creates a job: if it isn't in Carrara's Ashby, the row tells you to create it there first, then click Refresh list. Roles with no match behave as before.
 
