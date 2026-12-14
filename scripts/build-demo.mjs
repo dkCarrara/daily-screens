@@ -171,7 +171,14 @@ await mkdir(OUT, { recursive: true });
 await cp(new URL('public/', R), OUT, { recursive: true });
 await writeFile(new URL('demo-data.json', OUT), JSON.stringify(data));
 await cp(new URL('scripts/demo-api.js', R), new URL('demo-api.js', OUT));
-for (const f of ['index.html', 'setup.html', 'calendar.html']) {
+// The demo has no setup or settings: those happen in the real app on your laptop.
+// /setup (the Settings link and "Set up my own") points to the install guide instead.
+const GUIDE = 'https://app.notion.com/p/4316b1a6e6e7817f9079c70970dbaf0d';
+await writeFile(
+  new URL('setup.html', OUT),
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Screens · Live demo</title><link rel="stylesheet" href="/app.css"></head><body><header class="topbar"><div class="wordmark"><span>Daily Screens</span></div><nav aria-label="Main"><a class="navlink" href="/">Today</a><a class="navlink" href="/calendar">Calendar</a></nav></header><main id="root"><section class="card" style="max-width:560px;margin:48px auto;padding:28px"><h2>Set it up on your own laptop</h2><p>This is a live demo with made-up people, so there's nothing to set up here. Your real Daily Screens runs on your own laptop, with your clients and candidates kept there.</p><p><a class="sample-cta" href="${GUIDE}" target="_blank" rel="noopener">Open the install guide →</a></p><p class="form-help"><a href="/">Back to the demo</a></p></section></main></body></html>`,
+);
+for (const f of ['index.html', 'calendar.html']) {
   let h = await readFile(new URL(f, OUT), 'utf8');
   h = h
     .replace('<head>', '<head><script src="/demo-api.js"></script>')

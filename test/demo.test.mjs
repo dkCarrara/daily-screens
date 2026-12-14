@@ -26,7 +26,10 @@ test('the live demo builds, holds only made-up people, and has no way to reach a
   const blob =
     readFileSync(site('demo-data.json'), 'utf8') + readFileSync(site('demo-api.js'), 'utf8');
   assert.ok(!/api\.ashbyhq\.com/.test(blob), 'the demo never calls Ashby');
-  for (const f of ['index.html', 'setup.html', 'calendar.html'])
+  const setup = readFileSync(site('setup.html'), 'utf8');
+  assert.match(setup, /app\.notion\.com/, 'setup points to the install guide');
+  assert.ok(!/<script/.test(setup), 'the setup stand-in runs no code');
+  for (const f of ['index.html', 'calendar.html'])
     assert.match(
       readFileSync(site(f), 'utf8'),
       /\/demo-api\.js/,
