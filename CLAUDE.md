@@ -147,6 +147,14 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
 - It needs the note-taker connector (see "Getting today's screens and transcripts working") and a feedback prompt for the client and job.
   If either is missing, the screen says so in plain words. If it can't find a transcript it says so and keeps trying a few more times, then stops.
 
+## Code standards (Carrara engineering standards for AI coding agents)
+- Follow Carrara's `carrara-agent-standards.md`. Keep code readable: format with `npx prettier@3.10.3 --write <files>` (style in `.prettierrc.json`); no minified one-liners.
+- A screen has **one status** from `lib/screen-status.mjs`; change it only through `changeStatus`. Don't add true/false progress flags.
+- Scripts, prompts and jobs are matched **within the screen's own client** (`lib/role-match.mjs`). Anything touching client separation ships with a test in `test/client-separation.test.mjs` that proves the cross-client case is refused.
+- Every write to Carrara's Ashby calls `auditCarrara` (`lib/audit-log.mjs`): ids and outcomes only, never names or note text.
+- Environment settings are listed in `.env.example`. Secrets never go there.
+- `public/app.js` and `public/setup.js` are over 800 lines: put new self-contained logic in a new module beside them rather than growing them.
+
 ## Testing without touching anyone's Ashby
 - **`npm run verify` before every release.** It copies the working tree to a fresh temp folder with empty `data/`, runs it with a pretend `claude` (`test/mock-bin/claude`, steered by a JSON control file), and walks a new recruiter through the wizard, role matching, write-up, transcript and Carrara. It never opens Chrome or touches a real Ashby, Granola or Carrara. Add a scenario to `scripts/verify.mjs` for every bug you fix. Not covered yet: Fill against a fake form, Get today's screens against a fake page, a browser click-through, Windows.
 - **`npm run doctor`** (also Settings, Check this computer) is the preflight; extend `lib/doctor.mjs` when a new outside dependency is added.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+Brings the app in line with Carrara's engineering standards for AI coding agents. Nothing changes in how you use it.
+- **Readable code.** Everything is reformatted so an engineer can follow it (`.prettierrc.json` holds the style). No behaviour changed.
+- **One status per screen.** Scheduled, Screened, Drafted, Final, Filled, In Ashby, in that order (`lib/screen-status.mjs`). The old separate "final" and "filled" switches are folded in automatically, so they can never disagree. Skipping a step (In Ashby before Fill) is refused in plain words.
+- **Clients never mix.** Fixed: a screen that remembered a script, feedback prompt or job from a *different* client would still use it. It now only trusts items from its own client. New tests prove one client's items and Robot Chrome settings can't be used for another.
+- **A record of writes to Carrara's Ashby.** Every candidate, application and write-up note the app adds there is logged to `data/carrara-audit.log`: ids, time and outcome only, no names or text.
+- **A daily ceiling on automatic write-ups** (20 by default), so a glitch can't run up Claude usage.
+- **Stricter logo downloads.** Only a plain public https address: no raw IP addresses, other ports or sign-in details in the link.
+- **`.env.example`** lists the few settings the environment can change.
+- 80 offline tests, 26 clean-install checks.
+
 ## 0.6.0
 - **Check this computer (the doctor).** The first setup page and Settings now check Node, Claude Code and its sign-in, Chrome, the Ashby and Granola connectors (with their exact tool names), each client's Robot Chrome and Ashby sign-in, and that your data can be saved. Each problem says what is wrong and exactly what to click. `npm run doctor` prints the same list in Terminal. If a connector is connected under a different name than the one saved, it fixes the saved name by itself.
 - **Role names no longer have to match exactly.** "Senior Product Manager" now finds a script, write-up style and job saved as "Staff/Senior Product Manager" (level words like Staff, Senior, Principal are ignored, and only if exactly one fits). A screen with nothing that fits shows an orange bar with a dropdown and one button that teaches the app; the next screen for that role needs no clicking. Screens added by hand no longer get made-up script and style names.
