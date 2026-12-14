@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.11
+- **The Ashby connector is now checked, and everyone is told how to connect it.** Settings and the setup wizard show whether the Ashby connector is connected in your Claude account, with the exact steps (claude.ai, Settings, Connectors, connect Ashby) and a Check again button.
+- **Fix: the connector's tool name.** Claude Code names the official connector `mcp__claude_ai_Ashby_Official`, not `mcp__claude_ai_Ashby`, so saving to Carrara's Ashby never had permission. The app now uses the right name, and fixes it automatically if it finds the connector under another name.
+
 ## 0.5.10
 - Matching a Carrara job now says plainly when it can't reach Carrara's Ashby (for example the Ashby connector isn't connected in claude.ai), instead of showing an empty list.
 

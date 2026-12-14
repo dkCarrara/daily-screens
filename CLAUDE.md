@@ -79,7 +79,7 @@ Nothing is sent without their confirmation, with one exception that is part of t
 screen is added by hand), the candidate is added to Carrara's Ashby automatically** with their LinkedIn, email and a résumé note (setting
 `addOnPull`, on by default). The **write-up** goes in later, as a note, only after they preview and confirm. Encourage them to set it up, and offer to walk them through it:
 - Pick how to reach Carrara's Ashby: the Ashby connector in their own Claude account (set `connectorPrefix`, for example
-  `mcp__claude_ai_Ashby`; they click Allow themselves), or an API key from a Carrara admin.
+  `mcp__claude_ai_Ashby_Official`; they connect **Ashby (Official)** once in claude.ai, Settings, Connectors, and click Allow themselves), or an API key from a Carrara admin.
 - **Never ask for the API key in chat and never type it.** Have them paste it into the **Carrara Ashby** page themselves.
 - Set their name as the recruiter (`recruiter`), turn the switch on (`carraraEnabled`), click **Test connection** (`POST /api/carrara/test`),
   then do one preview save together so they see exactly what goes in as a note. Never send without their confirmation.

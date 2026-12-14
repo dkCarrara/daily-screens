@@ -11,7 +11,7 @@
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}};
  const init=()=>({clients:structuredClone(D.clients),jobs:structuredClone(D.jobs),prompts:structuredClone(D.prompts),scripts:structuredClone(D.scripts),
   candidates:D.candidates.map(c=>({...structuredClone(c),screenDate:plus(c.dayOffset||0),checklist:{}})),
-  config:{carraraEnabled:false,connectionMode:'connector',connectorPrefix:'mcp__claude_ai_Ashby',autoSave:false,recruiter:'',noteTakerName:'Granola',noteTakerPrefix:'mcp__claude_ai_Granola',chromePort:9333,setupDone:true,addOnPull:true},
+  config:{carraraEnabled:false,connectionMode:'connector',connectorPrefix:'mcp__claude_ai_Ashby_Official',autoSave:false,recruiter:'',noteTakerName:'Granola',noteTakerPrefix:'mcp__claude_ai_Granola',chromePort:9333,setupDone:true,addOnPull:true},
   auto:{enabled:true,times:['07:00','10:00','13:00','16:00'],weekdaysOnly:true,tomorrowAfter:'15:00',openRobotChrome:true},afterCall:{fetch:true,draft:true}});
  const ready=(async()=>{D=await (await real('/demo-data.json')).json();try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch{S=null;}if(!S||S.v!==D.version){S=init();S.v=D.version;save();}})();
  window.__demoReset=()=>{try{localStorage.removeItem(KEY);}catch{}location.href='/';};
@@ -72,6 +72,7 @@
    const color=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#2563EB';const port=9340+S.clients.length;const c={key,name,color,logo:'',logoFill:false,chrome:darken(color),windowPort:port,ashbyUrl:'https://app.ashbyhq.com',ats:b.ats||'ashby'};S.clients.push(c);save();return [200,c];}
   if(q==='setup/logo-preview')return [200,{ok:false}];
   if(q==='setup/client-brand'){const c=S.clients.find(x=>x.name===b.client||x.key===b.client);if(!c)return err('Choose a client.');if(/^#[0-9a-f]{6}$/i.test(b.color||'')){c.color=b.color;c.chrome=darken(b.color);}save();return [200,{ok:true,color:c.color,logo:c.logo||'',logoFound:b.logoUrl?false:undefined}];}
+  if(q==='setup/connectors')return [200,{ashby:{state:'missing'},granola:{state:'missing'}}];
   if(q==='setup/carrara-jobs')return [200,{jobs:[{id:'demo-sse',title:'Senior Software Engineer'},{id:'demo-spm',title:'Senior Product Manager'}]}];
   if(q==='setup/job-carrara'){const j=S.jobs.find(x=>x.client===b.client&&(x.roles||[x.title]).includes(b.role));if(!j)return err('That job was not found.');if(b.jobId)j.carraraJob={id:b.jobId,title:b.jobTitle||''};else delete j.carraraJob;save();return [200,{ok:true}];}
   if(q==='setup/job'){const c=S.clients.find(x=>x.name===b.client);if(!c)return err('Choose a client.');const title=String(b.title||'').trim();if(!title)return err('Enter the job title.');const k=slug(c.key+'-'+title);

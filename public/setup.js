@@ -135,6 +135,7 @@ Work Authorization`;return `${crumb()}${where('job',S.job.role)}<h2>How you writ
   <p class="lead" style="margin-top:12px">Your write-ups would otherwise live only on this laptop. Carrara Ashby gives the team a record that outlasts any laptop, and anyone can find it later.</p>
   <ul class="check"><li>Each write-up is saved as a <b>note</b> on the candidate in Carrara's Ashby. It is <b>not</b> a custom feedback form. That's how client forms work, and it's separate.</li><li>You <b>preview and confirm</b> every save. Nothing is sent automatically.</li><li><b>Candidates are added automatically</b> when you pull Today (or add a screen), with their LinkedIn, email and a résumé note. The <b>write-up</b> goes in after the call, once you confirm.</li></ul>
   <div class="help"><b>What you need:</b> access to Carrara's Ashby, either through your Claude account's Ashby connector or an API key from a Carrara admin. Claude Code can walk you through it. You click Allow or paste the key yourself.</div>
+  <div id="ashbyconn"></div><div class="help">The connector is a one-time step: ${CONNECT_HELP}</div>
   <textarea id="recp" readonly style="min-height:110px">${esc(recordPrompt)}</textarea>
   <div class="actions"><button id="back">Back</button><button id="copyrec">Copy this prompt</button><a class="button-link" href="/#tab=carrara" id="openrec">Open the Carrara Ashby page</a><button class="grow" id="next">I'll do it later</button></div>
   <p class="muted" style="margin-top:10px">If you skip it now, the app keeps reminding you at the top of the page until it's on.</p>`;},
@@ -189,7 +190,7 @@ function bind(){
   b('skipft',()=>after(7));
   next(async()=>{const p=pay();await api('/api/setup/prompt',p);S.format={fields:p.fields,rules:p.rules,style:p.styleText?'mine':'template',styleText:p.styleText};after(7);});}
  if(step==='screen'){b('skipsc',()=>after(8));next(async()=>{await api('/api/setup/candidate',{client:S.client.name,role:S.job.role,name:val('an'),time:val('at'),company:val('ac'),city:val('ay'),resume:val('ar')});S.screen=val('an');after(8);});}
- if(step==='record'){b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}}); next(async()=>go(9));}
+ if(step==='record'){loadConn('#ashbyconn');b('copyrec',async()=>{const t=$('#recp');try{await navigator.clipboard.writeText(t.value);$('#copyrec').textContent='Copied ✓';}catch{t.select();}}); next(async()=>go(9));}
  if(step==='auto'){const upd=()=>{const t=autoTimes($('#at0').value||'07:00',+$('#an0').value);$('#autoprev').innerHTML='Checks at about <b>'+t.map(fmt12).join(', ')+'</b>.';};upd();$('#at0').oninput=upd;$('#an0').onchange=upd;
    next(async()=>{const t0=$('#at0').value||'07:00',n=+$('#an0').value,on=$('#aon').checked;const fetchOn=$('#af').checked,draftOn=$('#ad').checked&&fetchOn;await api('/api/autopull',{enabled:on,times:autoTimes(t0,n),weekdaysOnly:true,afterCall:{fetch:fetchOn,draft:draftOn}});S.auto={time:t0,n,off:!on,nofetch:!fetchOn,nodraft:!draftOn};go(10);});}
  if(step==='done'){
@@ -230,6 +231,14 @@ const carPicker=(sel,j)=>{const p=S.carPick;if(!p||p.key!==sel.key||p.role!==j.r
  return `<div class="st-car"><label>Which Carrara job is this role? <select id="carsel"><option value="">Choose a job…</option>${p.jobs.map(x=>`<option value="${esc(x.id)}" ${x.id===cur?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
   ${btn('savecar','Save match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`,'primary')} ${j.cj?btn('clearcar','Remove match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`):''} ${btn('carjob','Refresh list',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}
   ${has?'':`<div class="help">There's no job called <b>${esc(j.role)}</b> in Carrara's Ashby. The app never creates jobs, so create it there first (Jobs, then New job), then click <b>Refresh list</b>.</div>`}</div>`;};
+const CONNECT_HELP='Open <b>claude.ai</b>, then <b>Settings</b>, then <b>Connectors</b>. Find <b>Ashby</b> (the official one) and click <b>Connect</b>. Sign in to Carrara\'s Ashby when it asks. Then click <b>Check again</b>.';
+const connRow=(r)=>{const st=r?.ashby?.state;const good=st==='connected';
+ return stRow({kind:good?'good':'warn',ico:good?'✓':'!',title:'Ashby connector (for Carrara\'s Ashby)',
+  help:good?'Connected. The app can add candidates and match jobs in Carrara\'s Ashby.':st==='needs-auth'?'Found, but it needs you to sign in. '+CONNECT_HELP:r?.checked===false?"Couldn't check. Is Claude Code installed? Then click Check again.":'Not connected yet. Without it, nothing can be saved to Carrara\'s Ashby. '+CONNECT_HELP,
+  chip:chip(good?'good':'warn',good?'Connected':'Not connected'),
+  actions:[good?'':'<a class="st-btn" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Open connectors</a>','<button type="button" class="st-btn" id="connagain">Check again</button>'],
+  why:'Candidates and write-ups are saved to Carrara\'s Ashby through your own Claude account. Each person connects the Ashby connector once.'});};
+const loadConn=async(into)=>{const el=$(into);if(!el)return;el.innerHTML=stRow({kind:'idle',ico:'…',title:'Ashby connector (for Carrara\'s Ashby)',help:'Checking…',chip:chip('idle','Checking'),actions:[]});let r;try{r=await api('/api/setup/connectors',{});}catch{r={checked:false,ashby:{state:'missing'}};}el.innerHTML=connRow(r);const b=el.querySelector('#connagain');if(b)b.onclick=()=>loadConn(into);};
 const lookCard=(name,color,logo)=>`<div class="lp"><span class="lp-tile">${logo?`<img src="${esc(logo)}" alt="">`:''}<b>${esc((name||'?').trim().charAt(0).toUpperCase())}</b></span><span class="lp-name" style="color:${esc(color)}">${esc(name||'')}</span><span class="lp-chip" style="background:${esc(color)}">Scheduled</span></div>`;
 async function showManage(){
  S.edit=true;clearInterval(S.pollTimer);S.i=-1;
@@ -288,11 +297,12 @@ async function showManage(){
      <div class="st-danger"><b>Remove ${esc(sel.name)}</b><span>Takes it, its jobs, scripts and feedback questions out of the app. Your saved screens and write-ups stay, and a copy is kept. It never touches ${esc(sel.name)}'s Ashby.</span>${btn('rmclient','Remove '+esc(sel.name)+'…','data-key="'+esc(sel.key)+'"','danger')}</div></div></details></div>`:'<p class="muted">Add your first client to get started.</p>';
  $('#card').innerHTML=`<div class="st"><header class="st-head"><h1>Settings</h1><p>Set things up once. Daily Screens does the rest. Anything unclear has a <b>What's this?</b> under it.</p></header>
   ${banner}
-  <section class="st-block"><h2>Is everything working?</h2><p class="st-sub">Green means ready. Anything else has a button that fixes it.</p><div class="st-rows">${claudeRow}${ashbyRows}${autoRow}${afterRow}${carRow}</div></section>
+  <section class="st-block"><h2>Is everything working?</h2><p class="st-sub">Green means ready. Anything else has a button that fixes it.</p><div class="st-rows">${claudeRow}${ashbyRows}${autoRow}${afterRow}${carRow}<div id="ashbyconn"></div></div></section>
   <section class="st-block"><h2>Your clients and jobs</h2><div class="st-pills">${pills}${btn('addclient','+ Add a client','','ghost')}</div>${detail}</section>
   ${sample.length&&real.length?`<section class="st-block st-sample"><b>Sample data is still here</b> (${sample.map(x=>esc(x.name)).join(', ')}). ${btn('rmsample','Remove sample data')}</section>`:''}</div>`;
  // ----- behaviour -----
  const byKey=k=>mine.find(c=>c.key===k);const refresh=()=>showManage();
+  loadConn('#ashbyconn');
   const armImgs=()=>document.querySelectorAll('.lp-tile img').forEach(i=>{i.onerror=()=>i.remove();});armImgs();
  if(S.lookScroll){S.lookScroll=0;$('details.st-more')?.scrollIntoView({block:'center'});}
  if($('#stlogo')){const sel2=byKey(S.sel)||mine[0];let pic=null,timer=0,seq=0;const msg=(t,bad)=>{const m=$('#lookmsg');m.className='st-msg'+(bad?' bad':'');m.textContent=t;};const paint=()=>{const url=$('#stlogo').value.trim();$('#lookprev').innerHTML=lookCard(sel2.name,$('#stcol').value,url?(pic||''):(sel2.logo?sel2.logo+'?v='+(S.lv||0):''));armImgs();};const check=async()=>{const url=$('#stlogo').value.trim(),n=++seq;pic=null;if(!url){paint();msg('');return;}if(!/^https:\/\//i.test(url)){paint();msg('The link should start with https://',1);return;}msg('Checking that link…');try{const r=await api('/api/setup/logo-preview',{url});if(n!==seq)return;pic=r.ok?r.dataUrl:null;paint();msg(r.ok?'This is how it will look. Click Save look to keep it.':"That link doesn't load as a picture. Right-click the logo on their website and choose Copy image address.",!r.ok);}catch{if(n===seq){paint();msg("Couldn't check that link.",1);}}};$('#stlogo').oninput=()=>{clearTimeout(timer);pic=null;paint();timer=setTimeout(check,600);};$('#stcol').oninput=paint;}
