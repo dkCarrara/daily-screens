@@ -89,6 +89,7 @@
    save();return [200,{id}];}
   if(q==='setup/check-claude'||q==='setup/claude-status')return [200,{ok:true,loggedIn:true}];
   if(q==='setup/claude-sign-in')return [200,{started:true}];
+  if(q==='setup/doctor')return [200,{ok:true,fails:0,warns:0,summary:'Everything is set up. (Demo: nothing here is really checked.)',fixed:{},checks:[{id:'node',title:'Node.js',status:'ok',detail:'Pretend check for the demo.',fix:''},{id:'claude-signed-in',title:'Claude sign-in',status:'ok',detail:'Pretend check for the demo.',fix:''},{id:'chrome',title:'Google Chrome',status:'ok',detail:'Pretend check for the demo.',fix:''}]}];
   if(q==='setup/readiness')return [200,{claude:{loggedIn:true,missing:false},chrome:{found:true},node:'demo'}];
   if(q==='setup/remove-client'){const c=S.clients.find(x=>x.name===b.client||x.key===b.client);if(!c||c.key==='carrara')return err('Choose a client.');
    const counts={jobs:S.jobs.filter(j=>j.client===c.name).length,scripts:S.scripts.filter(x=>x.client===c.name).length,prompts:S.prompts.filter(p=>p.client===c.name).length,screensKept:S.candidates.filter(x=>x.client===c.name).length};

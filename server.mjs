@@ -12,7 +12,7 @@ import {runClaude} from './lib/claude.mjs';
 import {buildWritePrompt,HOUSE_RULES} from './lib/writeup.mjs';
 import {fetchTranscript} from './lib/notetaker.mjs';
 import {fillAshby,fillOpenForm} from './lib/ashby-fill.mjs';
-import {preview,testConnection,saveCandidate} from './lib/carrara-ashby.mjs';
+import {preview,testConnection,saveCandidate,addPulledToCarrara,pullBusy} from './lib/carrara-ashby.mjs';
 const savedPort=(()=>{try{return Number(JSON.parse(readFileSync(new URL('./data/config.local.json',import.meta.url),'utf8')).port)||0}catch(e){return 0}})();
 const PORT=Number(process.env.PORT)||savedPort||4301;
 const PUBLIC=resolve(fileURLToPath(new URL('./public/',import.meta.url)));
@@ -49,6 +49,7 @@ async function api(req,res,path,clientRoutes){const method=req.method;const b=me
  }
  if(path==='/api/carrara/log'&&method==='GET')return json(res,(await readJSON('state.json',{})).saves||[]);
  if(path.startsWith('/api/carrara/preview/')&&method==='GET')return json(res,await preview(path.split('/').at(-1)));
+ if(path==='/api/carrara/add'&&method==='POST'){const c=await getCandidate(String(b.id||''));if(!(await getConfig()).carraraEnabled)bad('Turn on Save to Carrara Ashby first.');for(let i=0;i<300&&pullBusy(c.id);i++)await new Promise(r=>setTimeout(r,200));await addPulledToCarrara([c],{force:true});return json(res,(await getCandidate(c.id)).carrara);}
  if(path==='/api/carrara/test'&&method==='POST')return json(res,await testConnection());
  if(path==='/api/carrara/save'&&method==='POST')return json(res,await saveCandidate(b.id,b.confirmationToken));
  if(path.startsWith('/api/state/')&&method==='POST'){const id=path.split('/').at(-1);const c=await getCandidate(id),patch={};
@@ -74,4 +75,4 @@ export function createHandler({clientRoutes=createClientRoutes(),setupRoutes=cre
  }catch(e){const status=e.status|| (e.code==='ENOENT'?404:500);json(res,{error:e.code==='ENOENT'?'File not found.':e.code?'The local request failed. Check your settings and try again.':e.message||'The request failed.'},status);}
 };}
 export const server=http.createServer(createHandler());
-if(process.argv[1]===fileURLToPath(import.meta.url))server.listen(PORT,'127.0.0.1',()=>{console.log(`Daily Screens · http://localhost:${PORT}`);startScheduler();});
+if(process.argv[1]===fileURLToPath(import.meta.url)){server.on('error',e=>{if(e.code==='EADDRINUSE')console.error(`\nPort ${PORT} is already in use. Daily Screens is probably already running: open http://localhost:${PORT} in your browser.`);else console.error('\nDaily Screens could not start: '+e.message);process.exit(1);});server.listen(PORT,'127.0.0.1',()=>{console.log(`Daily Screens · http://localhost:${PORT}`);startScheduler();});}

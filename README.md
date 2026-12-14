@@ -16,6 +16,15 @@ Everything stays on your laptop. There is no server to host, no account to creat
 
 ---
 
+## Set it up in 10 minutes (for recruiters)
+
+1. Install **Node.js** (nodejs.org, the one marked LTS) and **Claude Code** (claude.com/claude-code, sign in once).
+2. Download this project (green **Code** button, then **Download ZIP**), unzip it somewhere permanent, and double-click **`start.command`** (Mac) or **`start.bat`** (Windows; not yet tested on a real Windows computer).
+3. Your browser opens on **Let's set up Daily Screens**. The **Before you start** box checks your computer and tells you, in plain words, what to click if anything is missing (sign in to Claude, connect Granola or Ashby in claude.ai). **Settings, then Check this computer** shows the same list any time.
+4. Follow the numbered steps on the left. The step-by-step version, with what you should see at each step, is [docs/FIRST-RUN-CHECKLIST.md](docs/FIRST-RUN-CHECKLIST.md).
+
+You never edit a file. If something is wrong, the app says what and shows the button that fixes it.
+
 ## Try it without installing
 
 A **live demo** runs in your browser with made-up people. Click around the flipbook, the write-up, the fill (it only pretends), the calendar and the numbers. Nothing is saved or sent anywhere except in your own browser, and **Reset demo** puts it all back. **[Open the live demo](https://daily-screens-demo.vercel.app)**

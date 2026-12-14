@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+- **Check this computer (the doctor).** The first setup page and Settings now check Node, Claude Code and its sign-in, Chrome, the Ashby and Granola connectors (with their exact tool names), each client's Robot Chrome and Ashby sign-in, and that your data can be saved. Each problem says what is wrong and exactly what to click. `npm run doctor` prints the same list in Terminal. If a connector is connected under a different name than the one saved, it fixes the saved name by itself.
+- **Role names no longer have to match exactly.** "Senior Product Manager" now finds a script, write-up style and job saved as "Staff/Senior Product Manager" (level words like Staff, Senior, Principal are ignored, and only if exactly one fits). A screen with nothing that fits shows an orange bar with a dropdown and one button that teaches the app; the next screen for that role needs no clicking. Screens added by hand no longer get made-up script and style names.
+- **Carrara status tells the truth.** Each screen says "In Carrara, on the [job] job", or "NOT attached" with the reason, or "isn't matched to a Carrara job" with what to do, with a **Try again** button. The old "Candidate is in Carrara" tick no longer shows when no application exists. A failed attach is no longer hidden.
+- **Clear connector errors.** If Granola or Ashby doesn't answer, the message now says whether it isn't connected, needs signing in, or is connected under another name, instead of "did not return a usable field list". An answer that uses another key for the id is understood, and when there is no id the error lists which keys came back (never their values).
+- **Fill explains what it leaves.** The result says "Filled in for you" and "Left for you to do", and says that dropdowns such as Location are never picked for you.
+- **Launchers** check Node first and explain, instead of closing. A second start says the app is already running.
+- **`npm run verify`**: a clean-install test that copies the app to a fresh folder, with a pretend Claude, and walks a new recruiter from start to finish (25 checks).
+
 ## 0.5.13
 - A candidate being added to Carrara for the first time is attached to the matched job whatever the screen date. Candidates already in Carrara only get attached if their screen is today or later.
 

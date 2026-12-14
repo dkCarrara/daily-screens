@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+/* A pretend `claude` for the clean-install harness (npm run verify). It never talks to Anthropic, Granola or Ashby.
+   Behaviour is steered live by the JSON file named in MOCK_CONTROL; every call is logged to MOCK_LOG. It is strict in the
+   same ways the real one is: a connector tool prefix that does not match a connected connector, or a call without
+   ToolSearch, returns no usable answer (that is exactly how the two real connector bugs looked). */
+import {readFileSync,appendFileSync,writeFileSync,existsSync} from 'node:fs';
+const args=process.argv.slice(2);
+const ctl=(()=>{try{return JSON.parse(readFileSync(process.env.MOCK_CONTROL,'utf8'));}catch{return {};}})();
+const save=c=>{try{writeFileSync(process.env.MOCK_CONTROL,JSON.stringify(c,null,2));}catch{}};
+const log=o=>{try{appendFileSync(process.env.MOCK_LOG,JSON.stringify(o)+'\n');}catch{}};
+const connectors=ctl.connectors??[{name:'claude.ai Ashby (Official)',status:'connected'},{name:'claude.ai Granola',status:'connected'}];
+const prefixOf=n=>'mcp__'+String(n).replace(/[^A-Za-z0-9_-]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
+const flag=n=>{const i=args.indexOf(n);return i>=0?args[i+1]:undefined;};
+if(args[0]==='--version'){console.log('2.1.999 (Claude Code) [mock]');process.exit(0);}
+if(args[0]==='auth'&&args[1]==='status'){console.log(JSON.stringify({loggedIn:ctl.loggedIn!==false,authMethod:'claude.ai'}));process.exit(0);}
+if(args[0]==='auth'){process.exit(0);}
+if(args[0]==='mcp'&&args[1]==='list'){console.log('Checking MCP server health…\n');for(const c of connectors)console.log(`${c.name}: https://mock.example/mcp - ${c.status==='connected'?'✔ Connected':c.status==='needs-auth'?'! Needs authentication':'✘ Failed to connect'}`);process.exit(0);}
+if(!args.includes('-p'))process.exit(0);
+let prompt='';process.stdin.on('data',d=>prompt+=d);
+process.stdin.on('end',()=>{
+ const allowed=args.includes('--allowedTools')?args[args.indexOf('--allowedTools')+1]:'';
+ const tools=flag('--tools');const stream=flag('--output-format')==='stream-json';
+ log({allowed,tools,stream,head:prompt.slice(0,160)});
+ if(ctl.loggedIn===false){console.error('Not logged in · Please run /login');process.exit(1);}
+ const reply=t=>{if(stream){console.log(JSON.stringify({type:'result',is_error:false,result:t}));}else console.log(t);process.exit(0);};
+ if(allowed){
+  // Connector call. Needs ToolSearch to load deferred connector tools, and a prefix that matches a connected connector.
+  const live=connectors.find(c=>c.status==='connected'&&prefixOf(c.name)===allowed);
+  if(tools!=='ToolSearch'||!live)return reply("I don't have access to any tools with that name, so I can't do that.");
+  if(/granola/i.test(allowed)){
+   if(stream){
+    if(ctl.transcript==null){console.log(JSON.stringify({type:'user',message:{content:[{type:'tool_result',tool_use_id:'t1',is_error:true,content:'no meeting found'}]}}));process.exit(0);}
+    console.log(JSON.stringify({type:'assistant',message:{content:[{type:'tool_use',id:'t1',name:allowed+'__get_meeting_transcript',input:{}}]}}));
+    console.log(JSON.stringify({type:'user',message:{content:[{type:'tool_result',tool_use_id:'t1',content:[{type:'text',text:JSON.stringify({transcript:ctl.transcript})}]}]}}));
+    console.log(JSON.stringify({type:'result',is_error:false,result:'DONE'}));process.exit(0);
+   }
+   return reply('DONE');
+  }
+  // Pretend Carrara Ashby, kept in the control file so the harness can inspect what was "written".
+  const st=ctl.ashby??={candidates:[],applications:[],jobs:[{id:'job-1',title:'[January] Software Engineer'}]};
+  if(/List its open jobs/i.test(prompt))return reply(ctl.jobsError?JSON.stringify({error:ctl.jobsError}):JSON.stringify({jobs:st.jobs}));
+  if(/should have an application on job/i.test(prompt)){
+   if(ctl.failApplication){return reply(JSON.stringify({error:'could not create application'}));}
+   const m=prompt.match(/Candidate (\S+) should have an application on job (\S+?)\./);
+   let a=st.applications.find(x=>x.candidateId===m[1]&&x.jobId===m[2]);if(!a){a={id:'app-'+(st.applications.length+1),candidateId:m[1],jobId:m[2]};st.applications.push(a);save(ctl);}
+   return reply(JSON.stringify({applicationId:a.id}));
+  }
+  if(/Search by name/i.test(prompt)){
+   const p=JSON.parse(prompt.slice(prompt.indexOf('Payload: ')+9));
+   if(ctl.failCandidates>0){ctl.failCandidates--;save(ctl);return reply(ctl.failCandidateText??'Sorry, I could not complete that.');}
+   let c=st.candidates.find(x=>x.name===p.name&&(!p.email||x.email===p.email));
+   if(!c){c={id:'cand-'+(st.candidates.length+1),name:p.name,email:p.email,notes:[]};st.candidates.push(c);}
+   c.notes.push(p.note?.value||'');save(ctl);return reply(JSON.stringify({candidateId:c.id}));
+  }
+  if(/test|connected|whoami|reply with/i.test(prompt))return reply(JSON.stringify({ok:true,candidateId:'cand-test'}));
+  return reply(JSON.stringify({ok:true}));
+ }
+ // No connector: plain text work (write-ups, résumé parsing, the sign-in test).
+ if(/Reply with exactly: ok/i.test(prompt))return reply('ok');
+ if(/# Transcript/.test(prompt)){const n=(prompt.match(/Candidate: (.+)/)||[])[1]||'the candidate';return reply(`MOCK WRITE-UP for ${n}\n\nStrengths: clear. Concerns: none. (Overall Recommendation: you pick)`);}
+ return reply('MOCK');
+});

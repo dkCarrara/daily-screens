@@ -20,16 +20,25 @@ async function signInFlow(msgEl,onDone){
  },3000);
 }
 
-async function loadReadiness(){
- const box=$('#readyrows');if(!box)return;
- let r;try{r=await api('/api/setup/readiness',{});}catch{box.textContent='Couldn\'t check this computer. You can still continue.';return;}
- const row=(ok,title,help,action)=>`<div class="ready-row ${ok?'ok':'warn'}"><i>${ok?'✓':'!'}</i><div><b>${title}</b><span>${help}</span></div>${action||''}</div>`;
+/* The doctor: one checklist of everything this computer needs, each with the exact fix. Used in the wizard and in Settings. */
+async function loadDoctor(sel,machineOnly=false){
+ const box=$(sel);if(!box)return;
+ box.className='muted';box.textContent='Checking this computer…';
+ let r;try{r=await api('/api/setup/doctor',{machineOnly});}catch{box.textContent='Couldn\'t check this computer. You can still continue.';return;}
+ const ico={ok:'✓',warn:'!',fail:'✕'};
+ const rows=r.checks.map(c=>{
+  const fix=c.status==='ok'?'':`<div class="doc-fix">${esc(c.fix||'').trim()}</div>`;
+  const btns=c.action==='sign-in'?'<button type="button" class="st-btn primary" data-doc="sign">Sign in</button><div class="st-signmsg" data-docmsg></div>'
+   :/-connector$/.test(c.id)&&c.status!=='ok'&&c.state!=='error'?'<a class="st-btn" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Open connectors</a>':'';
+  return `<div class="ready-row ${c.status==='ok'?'ok':'warn'}" data-check="${esc(c.id)}" data-status="${esc(c.status)}"><i>${ico[c.status]}</i><div><b>${esc(c.title)}</b><span>${esc(c.detail)}</span>${fix}</div>${btns}</div>`;
+ }).join('');
  box.className='';
- box.innerHTML=row(true,'Daily Screens is running','This page is the app, on your own computer.')
-  +row(r.claude.loggedIn,'Claude Code signed in',r.claude.missing?'Not installed. Ask Claude Code (in the Claude app) to install it.':r.claude.loggedIn?'It writes your feedback and reads résumés with your own sign-in.':'Needed to write your feedback and read résumés. One click, then approve in your browser.',r.claude.loggedIn||r.claude.missing?'':'<button type="button" class="st-btn primary" id="rsign">Sign in</button><div id="rmsg" class="st-signmsg"></div>')
-  +row(r.chrome.found,'Google Chrome',r.chrome.found?'Found. Used (in its own window) to read and fill your clients\' Ashby.':'Not found. Install Google Chrome to use the Ashby parts. The rest works without it.');
- $('#rsign')?.addEventListener('click',e=>{e.target.disabled=true;signInFlow($('#rmsg'),ok=>{if(ok)loadReadiness();else e.target.disabled=false;});});
+ box.innerHTML=`<div class="doc-sum ${r.ok?'ok':'bad'}" role="status">${esc(r.summary)}</div>${rows}<div style="margin-top:10px"><button type="button" class="st-btn" data-doc="again">Check again</button></div>`;
+ box.querySelector('[data-doc=again]').onclick=()=>loadDoctor(sel,machineOnly);
+ const sign=box.querySelector('[data-doc=sign]');
+ if(sign)sign.onclick=e=>{e.target.disabled=true;signInFlow(box.querySelector('[data-docmsg]'),ok=>{if(ok)loadDoctor(sel,machineOnly);else e.target.disabled=false;});};
 }
+const loadReadiness=()=>loadDoctor('#readyrows',true);
 
 const NOTSTEP=['claudepath'];
 const atsPrompt=()=>`Add auto-fill support for ${S.client.ats} to Daily Screens, for my client ${S.client.name}. Read CLAUDE.md (the section on other applicant tracking systems) first. Open a feedback form in the Robot Chrome window, work out how its fields are built, and write an adapter that follows the same safety rules: never click Submit, never fill scores or the overall recommendation, never overwrite a filled field. Test it on a throwaway form, not a real candidate, and show me before you finish.`;
@@ -53,7 +62,7 @@ async function run(fn){if(S.busy)return;S.busy=true;S.err='';document.querySelec
 
 const pages={
  welcome(){return `<h1>Let's set up Daily Screens.</h1>
-  <div class="ready" id="ready"><div class="ready-h">Before you start <small>(30 seconds)</small></div><div id="readyrows" class="muted">Checking this computer…</div></div>
+  <div class="ready" id="ready"><div class="ready-h">Before you start <small>(about 30 seconds)</small></div><div id="readyrows" class="muted">Checking this computer…</div></div>
   <p class="lead">Everything you type stays on this laptop. You'll set it up the way your day works: <b>a client</b>, then <b>a job</b> for that client, then your <b>interview script</b> and the <b>feedback form questions</b> for that job. Pick whichever way feels easier:</p>
   <div class="choice three"><button class="primary" id="mine">Fill in a short form<small>Answer a few questions here. About 5 minutes.</small></button>
    <button id="claude">Tell Claude Code<small>Paste your details into Claude Code and it sets everything up for you.</small></button>
@@ -302,11 +311,12 @@ async function showManage(){
  $('#card').innerHTML=`<div class="st"><header class="st-head"><h1>Settings</h1><p>Set things up once. Daily Screens does the rest. Anything unclear has a <b>What's this?</b> under it.</p></header>
   ${banner}
   <section class="st-block"><h2>Is everything working?</h2><p class="st-sub">Green means ready. Anything else has a button that fixes it.</p><div class="st-rows">${claudeRow}${ashbyRows}${autoRow}${afterRow}${carRow}<div id="ashbyconn"></div></div></section>
+  <section class="st-block"><h2>Check this computer</h2><p class="st-sub">Claude Code, Chrome, your connectors and each client's Ashby, with the exact fix for anything missing.</p><div id="doctor"></div></section>
   <section class="st-block"><h2>Your clients and jobs</h2><div class="st-pills">${pills}${btn('addclient','+ Add a client','','ghost')}</div>${detail}</section>
   ${sample.length&&real.length?`<section class="st-block st-sample"><b>Sample data is still here</b> (${sample.map(x=>esc(x.name)).join(', ')}). ${btn('rmsample','Remove sample data')}</section>`:''}</div>`;
  // ----- behaviour -----
  const byKey=k=>mine.find(c=>c.key===k);const refresh=()=>showManage();
-  loadConn('#ashbyconn');
+  loadConn('#ashbyconn');loadDoctor('#doctor');
   const armImgs=()=>document.querySelectorAll('.lp-tile img').forEach(i=>{i.onerror=()=>i.remove();});armImgs();
  if(S.lookScroll){S.lookScroll=0;$('details.st-more')?.scrollIntoView({block:'center'});}
  if($('#stlogo')){const sel2=byKey(S.sel)||mine[0];let pic=null,timer=0,seq=0;const msg=(t,bad)=>{const m=$('#lookmsg');m.className='st-msg'+(bad?' bad':'');m.textContent=t;};const paint=()=>{const url=$('#stlogo').value.trim();$('#lookprev').innerHTML=lookCard(sel2.name,$('#stcol').value,url?(pic||''):(sel2.logo?sel2.logo+'?v='+(S.lv||0):''));armImgs();};const check=async()=>{const url=$('#stlogo').value.trim(),n=++seq;pic=null;if(!url){paint();msg('');return;}if(!/^https:\/\//i.test(url)){paint();msg('The link should start with https://',1);return;}msg('Checking that link…');try{const r=await api('/api/setup/logo-preview',{url});if(n!==seq)return;pic=r.ok?r.dataUrl:null;paint();msg(r.ok?'This is how it will look. Click Save look to keep it.':"That link doesn't load as a picture. Right-click the logo on their website and choose Copy image address.",!r.ok);}catch{if(n===seq){paint();msg("Couldn't check that link.",1);}}};$('#stlogo').oninput=()=>{clearTimeout(timer);pic=null;paint();timer=setTimeout(check,600);};$('#stcol').oninput=paint;}
