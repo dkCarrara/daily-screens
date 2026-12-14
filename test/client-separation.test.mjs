@@ -48,7 +48,7 @@ test('a Robot Chrome window refuses unsafe client settings', () => {
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { auditCarrara, AUDIT_FILE } from '../lib/audit-log.mjs';
+import { auditCarrara, AUDIT_FILE } from '../lib/carrara-ashby.mjs';
 
 test('the Carrara audit log records ids and outcomes, never personal details', async () => {
   const dir = (await mkdtemp(join(tmpdir(), 'audit-'))) + '/';
@@ -64,7 +64,7 @@ test('the Carrara audit log records ids and outcomes, never personal details', a
   assert.ok(lines[1].error.length <= 160);
 });
 
-import { publicHttps } from '../lib/setup-routes.mjs';
+import { publicHttps } from '../lib/clients.mjs';
 
 test('the logo download refuses anything but a plain public https address', async () => {
   for (const bad of [
@@ -78,4 +78,18 @@ test('the logo download refuses anything but a plain public https address', asyn
     'https://intranet/logo.png',
   ])
     assert.equal(await publicHttps(bad), null, bad);
+});
+
+import { findClient } from '../lib/store.mjs';
+
+test('a client is found only by its exact name or key, never by a near match', () => {
+  const clients = [
+    { key: 'acme', name: 'Acme' },
+    { key: 'acme-labs', name: 'Acme Labs' },
+  ];
+  assert.equal(findClient(clients, 'Acme').key, 'acme');
+  assert.equal(findClient(clients, 'acme-labs').name, 'Acme Labs');
+  assert.equal(findClient(clients, 'acme labs'), undefined);
+  assert.equal(findClient(clients, ''), undefined);
+  assert.equal(findClient(clients, { name: 'Acme' }), undefined);
 });

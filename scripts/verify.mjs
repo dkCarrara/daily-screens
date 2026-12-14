@@ -385,11 +385,17 @@ await scenario(
   'STATUS: one status per screen; it moves forward in order and refuses to skip a step',
   async () => {
     let r = await post('/api/state/' + ids.ada, { status: 'In Ashby' });
-    ok(r.status === 400 && /Fill the form/.test(r.json?.error || ''), 'In Ashby before Fill must be refused');
+    ok(
+      r.status === 400 && /Fill the form/.test(r.json?.error || ''),
+      'In Ashby before Fill must be refused',
+    );
     await must('/api/state/' + ids.ada, { final: true });
     let c = (await day()).find(x => x.id === ids.ada);
     eq(c.status, 'Final', 'Mark final should set the status to Final');
-    ok(!('final' in c) && !('fillCompleted' in c), 'no separate true/false flags should reach the page');
+    ok(
+      !('final' in c) && !('fillCompleted' in c),
+      'no separate true/false flags should reach the page',
+    );
     await must('/api/state/' + ids.ada, { writeup: c.writeup + ' edited' });
     c = (await day()).find(x => x.id === ids.ada);
     eq(c.status, 'Drafted', 'editing a final write-up should put it back to Drafted');
@@ -593,8 +599,10 @@ await scenario('Carrara: no connector connected means a clear failure, not "save
   await setMock({ connectors: undefined });
 });
 await scenario('settings: the doctor panel is wired into the Settings page', async () => {
-  const js = (await get('/setup.js')).text;
-  ok(js.includes('/api/setup/doctor'), 'setup.js should call the doctor');
+  const panel = (await get('/settings.js')).text;
+  ok(panel.includes('/api/setup/doctor'), 'the doctor panel should call the doctor');
+  const pages = (await get('/settings.js')).text + (await get('/setup.js')).text;
+  ok(/loadDoctor/.test(pages), 'Settings and the wizard should show the doctor panel');
 });
 await scenario('the server never ran a real claude, never wrote outside the sandbox', async () => {
   const cs = await calls();
@@ -613,8 +621,9 @@ if (failed.length) {
   console.log('\nFAILURES');
   for (const f of failed) console.log(` - ${f.name}\n     ${f.why}`);
 }
+console.log('\nFill against a fake Ashby form is covered by npm test (test/fill.test.mjs).');
 console.log(
-  "\nNOT COVERED YET (be honest): the stale-error-clears-on-retry check, Fill against a fake Ashby form, Get today's screens against a fake Upcoming page, the wizard clicked through in a browser, Windows.",
+  "\nNOT COVERED YET (be honest): the stale-error-clears-on-retry check, Get today's screens against a fake Upcoming page, the wizard clicked through in a browser, Windows.",
 );
 if (KEEP) console.log('\nKept sandbox:', box);
 else await rm(box, { recursive: true, force: true });

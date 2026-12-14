@@ -18,7 +18,7 @@ test('parses claude mcp list, connected vs needs authentication', () => {
     ],
   );
 });
-import { explainConnector } from '../lib/connector-check.mjs';
+import { explainConnector } from '../lib/claude.mjs';
 const c = (name, connected, needsAuth = false) => ({
   name,
   connected,

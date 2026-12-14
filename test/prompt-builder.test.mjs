@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFields, buildInstructions } from '../lib/prompt-builder.mjs';
+import { parseFields, buildInstructions } from '../lib/writeup.mjs';
 test('parseFields reads scored lines', () => {
   const f = parseFields(
     'Recruiter Feedback\nTechnical Depth (score)\n\n  Compensation Expectations ',

@@ -1,3 +1,4 @@
+// The Calendar page: screens by week, month or all time, Screen-a-lytics, and adding a screen.
 import {
   summarize,
   isHeld,
@@ -9,28 +10,8 @@ import {
   fmtDate,
   shortDate,
   sortScreens,
-} from '/metrics.js';
-const $ = s => document.querySelector(s);
-const esc = s =>
-  String(s ?? '').replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
-async function api(p, body) {
-  const r = await fetch(
-    p,
-    body === undefined
-      ? {}
-      : {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
-  );
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Something went wrong.');
-  return j;
-}
+} from './metrics.js';
+import { $, api, esc, options } from './common.js';
 let data,
   clients = [],
   jobs = [],
@@ -76,8 +57,7 @@ function tiles(m) {
  <div class="tile ${m.writtenPct === 100 ? 'good' : ''}"><b>${p(m.writtenPct)}</b><span>Written up</span><small>${m.written} of ${m.held} held</small></div>
  <div class="tile ${m.inAshbyPct === 100 ? 'good' : ''}"><b>${p(m.inAshbyPct)}</b><span>In Ashby</span><small>${m.inAshby} of ${m.held} held</small></div></div>`;
 }
-function todo(m, list) {
-  const first = f => list.filter(f)[0];
+function todo(m) {
   const items = [];
   if (m.needWriteup)
     items.push(
@@ -97,9 +77,9 @@ function byClient(m) {
   return `<div class="panel"><h2>Screen-a-lytics · by client</h2>${m.byClient.map(c => `<div class="bar-row" style="--c:${esc(color(c.client))}"><b>${esc(c.client)}</b><div class="track" title="${c.held} held of ${c.total}"><i class="held" style="width:${(c.held / max) * 100}%"></i><i class="rest" style="width:${((c.total - c.held) / max) * 100}%"></i></div><span class="muted">${c.held} held · ${c.total} total</span></div>`).join('')}<small class="muted">Solid = held. Lighter = still ahead or not marked.</small></div>`;
 }
 function weekGrid(rows) {
-  const start = weekStart(anchor);
-  let days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  days = days.filter((d, i) => i < 5 || rows.some(s => s.date === d));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart(anchor), i)).filter(
+    (d, i) => i < 5 || rows.some(s => s.date === d),
+  );
   return `<div class="grid week" style="--cols:${days.length}">${days
     .map(d => {
       const list = sortScreens(rows.filter(s => s.date === d)),
@@ -156,60 +136,45 @@ function render() {
   ${view !== 'all' ? `<button class="ghost" data-nav="-1">◀</button><button class="ghost" data-nav="0">Today</button><button class="ghost" data-nav="1">▶</button>` : ''}
   <button class="primary grow" data-add="${today}">+ Add a screen</button></div>
   <div class="lytics-head"><h2>Screen-a-lytics</h2><small>simple numbers for ${esc(title())}, and they add up</small></div>
-  ${tiles(m)}${todo(m, rows)}
+  ${tiles(m)}${todo(m)}
   ${view === 'week' ? weekGrid(rows) : view === 'month' ? monthGrid(rows) : weeksBars(data)}
   ${byClient(m)}
   ${data.length ? '' : '<p class="muted">No screens yet. Add one, or use Get today\'s screens on the Today page.</p>'}`;
-  document.querySelectorAll('[data-view]').forEach(
-    b =>
-      (b.onclick = () => {
-        view = b.dataset.view;
-        render();
-      }),
-  );
-  document.querySelectorAll('[data-nav]').forEach(
-    b =>
-      (b.onclick = () => {
-        const n = +b.dataset.nav;
-        if (!n) anchor = today;
-        else if (view === 'week') anchor = addDays(anchor, 7 * n);
-        else {
-          const d = parseDate(monthStart(anchor));
-          d.setMonth(d.getMonth() + n);
-          anchor = fmtDate(d);
-        }
-        render();
-      }),
-  );
-  document
-    .querySelectorAll('[data-open]')
-    .forEach(b => (b.onclick = () => open(data.find(s => s.id === b.dataset.open))));
-  document.querySelectorAll('[data-week]').forEach(
-    b =>
-      (b.onclick = () => {
-        anchor = b.dataset.week;
-        view = 'week';
-        render();
-      }),
-  );
-  document
-    .querySelectorAll('[data-add]')
-    .forEach(b => (b.onclick = () => addDialog(b.dataset.add)));
-  document.querySelectorAll('[data-first]').forEach(
-    b =>
-      (b.onclick = e => {
-        e.preventDefault();
-        const k = b.dataset.first;
-        const t = sortScreens(rows).find(s =>
-          k === 'need'
-            ? isHeld(s) && !s.hasWriteup
-            : k === 'submit'
-              ? isHeld(s) && s.hasWriteup && s.status !== 'In Ashby'
-              : !isHeld(s) && s.date < today,
-        );
-        if (t) open(t);
-      }),
-  );
+  const bind = (attr, fn) =>
+    document.querySelectorAll(`[data-${attr}]`).forEach(b => (b.onclick = e => fn(b.dataset, e)));
+  bind('view', d => {
+    view = d.view;
+    render();
+  });
+  bind('nav', d => {
+    const n = +d.nav;
+    if (!n) anchor = today;
+    else if (view === 'week') anchor = addDays(anchor, 7 * n);
+    else {
+      const m = parseDate(monthStart(anchor));
+      m.setMonth(m.getMonth() + n);
+      anchor = fmtDate(m);
+    }
+    render();
+  });
+  bind('open', d => open(data.find(s => s.id === d.open)));
+  bind('week', d => {
+    anchor = d.week;
+    view = 'week';
+    render();
+  });
+  bind('add', d => addDialog(d.add));
+  bind('first', (d, e) => {
+    e.preventDefault();
+    const t = sortScreens(rows).find(s =>
+      d.first === 'need'
+        ? isHeld(s) && !s.hasWriteup
+        : d.first === 'submit'
+          ? isHeld(s) && s.hasWriteup && s.status !== 'In Ashby'
+          : !isHeld(s) && s.date < today,
+    );
+    if (t) open(t);
+  });
 }
 function addDialog(date) {
   const real = clients.filter(c => !c.sample && c.key !== 'carrara');
@@ -227,12 +192,12 @@ function addDialog(date) {
   const roles = c => jobs.filter(j => j.client === c).map(j => j.roles?.[0] || j.title);
   f.innerHTML = `<h2>Add a screen</h2><label>Candidate name</label><input id="an" required>
   <div class="row"><div style="flex:1"><label>Date</label><input id="ad" type="date" value="${esc(date)}"></div><div style="flex:1"><label>Time</label><input id="at" placeholder="10:00 AM"></div></div>
-  <label>Client</label><select id="ac">${real.map(c => `<option>${esc(c.name)}</option>`).join('')}</select>
+  <label>Client</label><select id="ac">${options(real.map(c => c.name))}</select>
   <label>Job</label><select id="ar"></select><div class="err" id="aerr"></div><div class="acts"><button class="ghost" value="cancel" formnovalidate>Cancel</button><button class="primary" id="asave" value="x">Add screen</button></div>`;
   const fill = () => {
     const r = roles($('#ac').value);
     $('#ar').innerHTML = r.length
-      ? r.map(x => `<option>${esc(x)}</option>`).join('')
+      ? options(r)
       : '<option value="">(no job yet, add one in Settings)</option>';
   };
   fill();

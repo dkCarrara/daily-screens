@@ -2,7 +2,7 @@
    Nothing is saved or sent anywhere except the visitor's own browser. Deploy demo-site/ to any static host (Vercel, GitHub Pages, ...). */
 import { readFile, writeFile, readdir, mkdir, rm, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { scriptFields } from '../lib/assignments.mjs';
+import { scriptFields } from '../lib/store.mjs';
 import { HOUSE_RULES } from '../lib/writeup.mjs';
 const R = new URL('../', import.meta.url),
   SAMPLE = new URL('../sample-data/', import.meta.url),
@@ -171,6 +171,9 @@ await mkdir(OUT, { recursive: true });
 await cp(new URL('public/', R), OUT, { recursive: true });
 await writeFile(new URL('demo-data.json', OUT), JSON.stringify(data));
 await cp(new URL('scripts/demo-api.js', R), new URL('demo-api.js', OUT));
+// The pretend server uses the app's own pure rules (status changes, edits, settings), not copies.
+for (const f of ['screen-status.mjs', 'role-match.mjs', 'request-checks.mjs'])
+  await cp(new URL('lib/' + f, R), new URL('lib/' + f, OUT), { recursive: true });
 // The demo has no setup or settings: those happen in the real app on your laptop.
 // /setup (the Settings link and "Set up my own") points to the install guide instead.
 const GUIDE = 'https://app.notion.com/p/4316b1a6e6e7817f9079c70970dbaf0d';

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0
+A principal-engineer cleanup. Nothing changes in how you use it, except the bug fixes below.
+- **Bugs fixed:**
+  - Claude's "sign in" message now reaches you, instead of "The local request failed".
+  - With an API key, Carrara's Ashby no longer merges two different people who share a name: the email or LinkedIn must match too, the same rule the connector already used.
+  - Pulled candidates attach to the same Carrara job the screen shows, so Retry can succeed.
+  - Fill never picks choice buttons (where scores and ratings live) in either mode.
+  - Saving a job again keeps its Carrara job link and backs up the old version.
+  - A first client is no longer lost when there is no clients file yet.
+  - Screens added by hand get a random id, so no name ever reaches the audit log.
+  - The automatic after-call draft now goes through the one-status rule.
+  - The demo's role suggestions work again.
+  - Background failures are logged (without candidate data) instead of disappearing.
+- **Smaller and simpler:** app code went from 8,100 lines in 71 files to about 7,000 in 26, one file per feature (`lib/routes.mjs`, `lib/writeup.mjs`, `lib/clients.mjs`, `public/settings.js`…). One input checker for every route, one rule for finding a client, one reader for Claude's replies, one helper for running `claude`. Setup and Settings share their pieces. The demo now uses the real app's rules instead of its own copy. Dead code and unused routes removed. No features removed.
+- **Tests:** `npm test` now finds every test file by itself (91 tests). New: Fill runs against a fake Ashby form, and every module is checked to load. The clean-install check runs 26 scenarios.
+
 ## 0.7.0
 Brings the app in line with Carrara's engineering standards for AI coding agents. Nothing changes in how you use it.
 - **Readable code.** Everything is reformatted so an engineer can follow it (`.prettierrc.json` holds the style). No behaviour changed.

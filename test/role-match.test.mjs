@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findByRole, assignedSlug, roleWarnings, coreRole } from '../lib/role-match.mjs';
-import { carraraStatus } from '../lib/carrara-status.mjs';
+import { carraraStatus } from '../lib/screen-status.mjs';
 import { pickId } from '../lib/carrara-ashby.mjs';
 const item = (slug, client, roles, extra = {}) => ({ slug, client, roles, ...extra });
 test('level words are ignored when comparing titles', () => {

@@ -79,10 +79,7 @@ test('removing a client takes out its jobs, scripts and prompts, keeps a copy, k
       ]),
     );
     writeFileSync(join(tmp, 'data/.seeded'), 'x');
-    const { createSetupRoutes } = await import(
-      pathToFileURL(join(tmp, 'lib/setup-routes.mjs')).href
-    );
-    const r = createSetupRoutes();
+    const { setupRoutes: r } = await import(pathToFileURL(join(tmp, 'lib/setup-routes.mjs')).href);
     // asking is not removing
     const ask = await r('POST', '/api/setup/remove-client', { client: 'Acme' });
     assert.equal(ask.needsConfirm, true);
