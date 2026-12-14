@@ -226,11 +226,15 @@ async function readStyleFile(file){
 }
 const carPicker=(sel,j)=>{const p=S.carPick;if(!p||p.key!==sel.key||p.role!==j.role)return '';
  if(!p.jobs)return `<div class="st-car"><span class="muted">${esc(p.msg||"Loading Carrara's jobs…")}</span></div>`;
- const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();const cur=j.cj?.id||p.jobs.find(x=>norm(x.title)===norm(j.role))?.id||'';
- const has=!!p.jobs.length&&(cur||p.jobs.some(x=>norm(x.title)===norm(j.role)));
- return `<div class="st-car"><label>Which Carrara job is this role? <select id="carsel"><option value="">Choose a job…</option>${p.jobs.map(x=>`<option value="${esc(x.id)}" ${x.id===cur?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
+ /* Carrara names jobs "[Client] Title". Compare the title only, ignoring level words, so "Senior Software Engineer" finds "[January] Software Engineer". */
+ const core=t=>String(t||'').replace(/^\s*\[[^\]]*\]\s*/,'').toLowerCase().replace(/\b(senior|sr|staff|lead|principal|junior|jr)\b/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+ const mine=x=>new RegExp('^\\s*\\['+sel.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\]','i').test(x.title);
+ const list=[...p.jobs].sort((x,y)=>mine(y)-mine(x)||x.title.localeCompare(y.title));
+ const want=[j.role,...(j.roles||[])].map(core);const found=list.find(x=>mine(x)&&want.includes(core(x.title)))||list.find(x=>want.includes(core(x.title)));
+ const cur=j.cj?.id||found?.id||'';
+ return `<div class="st-car"><label>Which Carrara job is this role? <select id="carsel"><option value="">Choose a job…</option>${list.map(x=>`<option value="${esc(x.id)}" ${x.id===cur?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
   ${btn('savecar','Save match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`,'primary')} ${j.cj?btn('clearcar','Remove match',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`):''} ${btn('carjob','Refresh list',`data-key="${esc(sel.key)}" data-role="${esc(j.role)}"`)}
-  ${has?'':`<div class="help">There's no job called <b>${esc(j.role)}</b> in Carrara's Ashby. The app never creates jobs, so create it there first (Jobs, then New job), then click <b>Refresh list</b>.</div>`}</div>`;};
+  ${cur?'':`<div class="help">There's no job for <b>${esc(j.role)}</b> in Carrara's Ashby. The app never creates jobs, so create it there first (Jobs, then New job, named like <b>[${esc(sel.name)}] ${esc(j.role)}</b>), then click <b>Refresh list</b>.</div>`}</div>`;};
 const CONNECT_HELP='Open <b>claude.ai</b>, then <b>Settings</b>, then <b>Connectors</b>. Find <b>Ashby</b> (the official one) and click <b>Connect</b>. Sign in to Carrara\'s Ashby when it asks. Then click <b>Check again</b>.';
 const connRow=(r)=>{const st=r?.ashby?.state;const good=st==='connected';
  return stRow({kind:good?'good':'warn',ico:good?'✓':'!',title:'Ashby connector (for Carrara\'s Ashby)',
