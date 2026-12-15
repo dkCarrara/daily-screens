@@ -149,7 +149,7 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
 
 ## Code standards (Carrara engineering standards for AI coding agents)
 - Follow Carrara's `carrara-agent-standards.md`. Keep code readable: format with `npx prettier@3.10.3 --write <files>` (style in `.prettierrc.json`); no minified one-liners.
-- A screen has **one status** from `lib/screen-status.mjs`; change it only through `changeStatus`. Don't add true/false progress flags.
+- A screen has **one status** from `lib/screen-status.mjs`; change it only through `changeStatus`. Don't add true/false progress flags. `No show` and `Rescheduled` are screens that didn't happen: nothing is fetched, drafted, filled or counted as held for them.
 - Scripts, prompts and jobs are matched **within the screen's own client** (`lib/role-match.mjs`). Anything touching client separation ships with a test in `test/client-separation.test.mjs` that proves the cross-client case is refused.
 - Every write to Carrara's Ashby calls `auditCarrara` (`lib/carrara-ashby.mjs`): ids and outcomes only, never names or note text.
 - Environment settings are listed in `.env.example`. Secrets never go there.

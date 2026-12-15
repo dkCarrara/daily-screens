@@ -119,7 +119,11 @@ function harness(
         get: async c => {
           calls.push('get ' + c.id);
           if (getFails) throw new Error('no meeting found');
-          return 'Microphone: hi\n\nSystem audio (Pat): hello';
+          // a real-length call: the candidate talks well past the no-show threshold
+          return (
+            'Microphone: hi\n\nSystem audio (Pat): hello, ' +
+            'I led the payments rebuild and shipped it on time. '.repeat(6)
+          );
         },
         write: async () => {
           calls.push('write');

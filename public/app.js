@@ -130,7 +130,7 @@ function navigate(nextPage = state.page, nextTab = state.tab) {
 
 /* ───────── the rail: today's screens as cards, then "Coming up" and "Earlier" by day ───────── */
 const statusBadge = c =>
-  `<span class="status ${c.status === 'In Ashby' ? 'done' : ''}">${esc(c.status)}</span>`;
+  `<span class="status ${c.status === 'In Ashby' ? 'done' : ['No show', 'Rescheduled'].includes(c.status) ? 'outcome' : ''}">${esc(c.status === 'In Ashby' ? 'Submitted' : c.status)}</span>`;
 
 function card(c, sel) {
   const b = brand(c.client);

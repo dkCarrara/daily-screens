@@ -2,6 +2,7 @@
 import {
   summarize,
   isHeld,
+  didNotHappen,
   weekStart,
   monthStart,
   monthEnd,
@@ -20,8 +21,9 @@ let data,
   anchor;
 const color = name => clients.find(c => c.name === name)?.color || '#6b645b';
 const badge = s => {
+  if (didNotHappen(s)) return [s.status, 'b-out'];
   if (isHeld(s)) {
-    if (s.status === 'In Ashby') return ['In Ashby ✓', 'b-ashby'];
+    if (s.status === 'In Ashby') return ['Submitted ✓', 'b-ashby'];
     if (s.hasWriteup) return ['Drafted', 'b-draft'];
     return ['Needs write-up', 'b-need'];
   }
@@ -55,7 +57,7 @@ function tiles(m) {
   return `<div class="tiles"><div class="tile"><b>${m.held}</b><span>Screens held</span><small>of ${m.total} in this range</small></div>
  <div class="tile"><b>${m.ahead}</b><span>Still ahead</span><small>scheduled, not yet held</small></div>
  <div class="tile ${m.writtenPct === 100 ? 'good' : ''}"><b>${p(m.writtenPct)}</b><span>Written up</span><small>${m.written} of ${m.held} held</small></div>
- <div class="tile ${m.inAshbyPct === 100 ? 'good' : ''}"><b>${p(m.inAshbyPct)}</b><span>In Ashby</span><small>${m.inAshby} of ${m.held} held</small></div></div>`;
+ <div class="tile ${m.inAshbyPct === 100 ? 'good' : ''}"><b>${p(m.inAshbyPct)}</b><span>Submitted to client</span><small>${m.inAshby} of ${m.held} held, in the client's Ashby</small></div></div>`;
 }
 function todo(m) {
   const items = [];
@@ -64,11 +66,18 @@ function todo(m) {
       `<a href="#" data-first="need">${m.needWriteup} need${m.needWriteup === 1 ? 's' : ''} a write-up</a>`,
     );
   if (m.toSubmit)
-    items.push(`<a href="#" data-first="submit">${m.toSubmit} drafted, not in Ashby yet</a>`);
+    items.push(
+      `<a href="#" data-first="submit">${m.toSubmit} drafted, not submitted to the client yet</a>`,
+    );
   if (m.unmarked)
     items.push(
       `<a class="red" href="#" data-first="unmarked">${m.unmarked} past screen${m.unmarked === 1 ? '' : 's'} not marked</a>`,
     );
+  const missed = [
+    m.noShows && `${m.noShows} no-show${m.noShows === 1 ? '' : 's'}`,
+    m.rescheduled && `${m.rescheduled} rescheduled`,
+  ].filter(Boolean);
+  if (missed.length) items.push(`<span class="muted-note">${missed.join(' · ')}</span>`);
   return `<div class="todo">${items.length ? items.join('') : m.total ? '<span>✓ Nothing waiting on you</span>' : ''}</div>`;
 }
 function byClient(m) {
@@ -171,7 +180,7 @@ function render() {
         ? isHeld(s) && !s.hasWriteup
         : d.first === 'submit'
           ? isHeld(s) && s.hasWriteup && s.status !== 'In Ashby'
-          : !isHeld(s) && s.date < today,
+          : !isHeld(s) && !didNotHappen(s) && s.date < today,
     );
     if (t) open(t);
   });

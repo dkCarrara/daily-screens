@@ -183,7 +183,52 @@ function ashbyCard(c) {
   return `<section class="card ashby-card"><div class="card-head"><h2>Into Ashby</h2><span class="eyebrow-house">03 · Review & save</span></div><div class="ashby-actions"><div><h3>Client's copy</h3><button data-action="fill" ${!c.writeup || c.fictional ? 'disabled' : ''} ${c.fictional ? 'title="Sample candidate: nothing to fill"' : ''}>Fill with Robot Chrome</button><p class="form-help">${fillHelp}</p>${fillResult(c.fillResult)}${c.status === 'Filled' ? '<button class="text-button" data-action="submitted">I submitted it</button>' : ''}${statusP('fill-message')}</div><div><h3>Carrara's copy</h3><span ${!on ? 'title="Turn on in Carrara Ashby tab"' : ''}><button data-action="preview" ${!on || !c.writeup ? 'disabled' : ''}>Save to Carrara Ashby</button></span><p class="form-help">${on ? 'Preview the candidate and note before sending.' : 'Turn on in Carrara Ashby tab'}</p>${carraraLine(c)}${c.savedToCarrara ? newTab(c.carraraUrl, '✓ Saved to Carrara ↗') : ''}${statusP('save-message')}</div></div></section>`;
 }
 
+/* Screens that didn't happen: no-show or rescheduled. */
+const DID_NOT_HAPPEN = ['No show', 'Rescheduled'];
+const rescheduling = new Set(); // screens whose "new date" form is open
+
+function didNotHappenCard(c) {
+  const first = esc(c.firstName || c.name.split(' ')[0]);
+  const moved = c.rescheduledTo ? state.day.candidates.find(x => x.id === c.rescheduledTo) : null;
+  const head =
+    c.status === 'No show' ? `${first} didn't show.` : `${first}'s screen was rescheduled.`;
+  const sub =
+    c.status === 'No show'
+      ? 'Nothing is fetched or drafted for this screen, and nothing goes to Ashby.'
+      : moved
+        ? `The new screen is on ${esc(moved.screenDate)}${moved.time && moved.time !== '—' ? ' at ' + esc(moved.time) : ''}. It has the same résumé and Ashby link.`
+        : 'Nothing is fetched or drafted for this screen. The new time will show up with your next "Get today\'s screens", or add it here.';
+  const kept = c.setAsideWriteup
+    ? ' The draft made from the call is kept, and comes back if you undo.'
+    : '';
+  return `<section class="wu-hero did-not-happen"><div class="wu-badge">${c.status === 'No show' ? '∅' : '↻'}</div><div class="wu-body"><div class="wu-eyebrow">${esc(c.status.toUpperCase())}</div><h2>${head}</h2><p>${sub}${kept}</p><div class="outcome-actions">${c.status === 'Rescheduled' && !moved ? rescheduleForm(c, 'Add the new time') : ''}<button class="secondary" data-action="undo-outcome">Undo</button></div>${statusP('outcome-message')}</div></section>`;
+}
+
+function rescheduleForm(c, label = 'Save new time') {
+  return `<span class="reschedule-form"><input type="date" id="reschedule-date" aria-label="New date"> <input type="text" id="reschedule-time" placeholder="Time, e.g. 2:30 PM" aria-label="New time" maxlength="20"> <button data-action="reschedule-save">${label}</button></span>`;
+}
+
+/* A quiet row on every screen that could still be a no-show or move, plus a banner when the
+   transcript suggests nobody turned up. */
+function outcomeRow(c) {
+  if (['Filled', 'In Ashby'].includes(c.status) || c.fictional) return '';
+  const first = esc(c.firstName || c.name.split(' ')[0]);
+  const suspect =
+    c.noShowLikely || c.auto?.noShowSuspected
+      ? `<div class="noshow-hint"><b>This looks like a no-show.</b> The transcript has almost nothing from ${first}${c.writeup ? ', so the draft below is probably not useful' : ", so it wasn't drafted"}. <button data-action="no-show">Mark as no-show</button></div>`
+      : '';
+  const form = rescheduling.has(c.id)
+    ? rescheduleForm(c) +
+      ' <button class="text-button" data-action="reschedule-open">Cancel</button>'
+    : '';
+  return `${suspect}<div class="outcome-row"><span>Didn't happen?</span> <button class="text-button" data-action="no-show">No show</button> <button class="text-button" data-action="reschedule-open">Rescheduled</button> ${form}${statusP('outcome-message')}</div>`;
+}
+
 export function writeup(c) {
+  if (DID_NOT_HAPPEN.includes(c.status))
+    return (
+      roleBanner(c) + `<div class="writeup-page">${didNotHappenCard(c)}${transcriptCard(c)}</div>`
+    );
   const p = state.promptData.prompts.find(p => p.slug === c.promptSlug);
   const transcript = transcriptCard(c),
     draft = draftCard(c, p),
@@ -191,7 +236,7 @@ export function writeup(c) {
   const payoffFirst = state.viewState.view === 'writeup';
   return (
     roleBanner(c) +
-    `<div class="writeup-page ${payoffFirst ? 'payoff-first' : ''}">${payoffFirst ? draft + ashby + transcript : wuHero(c, p) + (c.writeup ? draft + ashby + transcript : transcript + draft + ashby)}</div>`
+    `<div class="writeup-page ${payoffFirst ? 'payoff-first' : ''}">${outcomeRow(c)}${payoffFirst ? draft + ashby + transcript : wuHero(c, p) + (c.writeup ? draft + ashby + transcript : transcript + draft + ashby)}</div>`
   );
 }
 
@@ -232,6 +277,43 @@ export const screenActions = {
         );
       }
       setDay(await api('/api/day'));
+      render();
+    },
+  },
+  'no-show': {
+    target: '#outcome-message',
+    async run({ c }) {
+      await savePatch(c.id, { status: 'No show' });
+      render();
+    },
+  },
+  'reschedule-open': {
+    run({ c }) {
+      if (rescheduling.has(c.id)) rescheduling.delete(c.id);
+      else rescheduling.add(c.id);
+      render();
+    },
+  },
+  'reschedule-save': {
+    target: '#outcome-message',
+    async run({ c }) {
+      const newDate = $('#reschedule-date')?.value || '';
+      const newTime = $('#reschedule-time')?.value || '';
+      // No date yet is fine: the screen is marked rescheduled and the new one arrives with a pull.
+      if (c.status === 'Rescheduled' && !newDate) throw new Error('Choose the new date.');
+      await api('/api/state/' + encodeURIComponent(c.id), {
+        status: 'Rescheduled',
+        ...(newDate ? { newDate, newTime } : {}),
+      });
+      rescheduling.delete(c.id);
+      setDay(await api('/api/day'));
+      render();
+    },
+  },
+  'undo-outcome': {
+    target: '#outcome-message',
+    async run({ c }) {
+      await savePatch(c.id, { status: 'Scheduled' });
       render();
     },
   },

@@ -598,6 +598,27 @@ await scenario('Carrara: no connector connected means a clear failure, not "save
   );
   await setMock({ connectors: undefined });
 });
+await scenario(
+  'NO SHOW / RESCHEDULE: a no-show stops write-ups and counts on its own; a reschedule makes the new screen',
+  async () => {
+    await must('/api/state/' + ids.alan, { status: 'No show' });
+    let c = (await day()).find(x => x.id === ids.alan);
+    eq(c.status, 'No show', 'status should be No show');
+    const r = await post('/api/writeup', { id: ids.alan });
+    ok(r.status === 400 && /No show/.test(r.json?.error || ''), 'write-up must be refused on a no-show');
+    await must('/api/state/' + ids.alan, { status: 'Scheduled' });
+    const moved = await must('/api/state/' + ids.alan, {
+      status: 'Rescheduled',
+      newDate: '2030-01-07',
+      newTime: '2:30 PM',
+    });
+    ok(moved.rescheduledTo, 'a reschedule with a date should create the new screen');
+    const cal = (await get('/api/calendar')).json.screens;
+    const next = cal.find(s => s.id === moved.rescheduledTo);
+    ok(next && next.date === '2030-01-07' && next.status === 'Scheduled', 'new screen on the new date');
+    eq(cal.find(s => s.id === ids.alan).status, 'Rescheduled', 'old screen stays Rescheduled');
+  },
+);
 await scenario('settings: the doctor panel is wired into the Settings page', async () => {
   const panel = (await get('/settings.js')).text;
   ok(panel.includes('/api/setup/doctor'), 'the doctor panel should call the doctor');

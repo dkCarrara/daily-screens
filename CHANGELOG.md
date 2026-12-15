@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+- **No-shows and reschedules.** Every screen has "Didn't happen? No show · Rescheduled" (also on the flipbook). A no-show or reschedule stops the transcript fetch and auto-draft, blocks Write it up and Fill, and sets any draft aside (Undo brings it back). Rescheduled can take a new date and time, which adds the new screen with the same résumé, Ashby link and Carrara record (nothing is added to Carrara twice).
+- **Likely no-shows are caught.** If a transcript has almost nothing from the candidate (under 40 words from "System audio"), the app doesn't draft from it and shows "This looks like a no-show" with a button. Pasted text without speaker labels is never judged.
+- **Calendar:** no-shows and reschedules get a grey badge and their own count, and are neither "held" nor "still ahead", so the numbers still add up. "In Ashby" is now **"Submitted to client"**, so it isn't confused with Carrara's Ashby.
+- 98 tests, 27 clean-install checks.
+
 ## 0.8.0
 A principal-engineer cleanup. Nothing changes in how you use it, except the bug fixes below.
 - **Bugs fixed:**

@@ -132,5 +132,19 @@ button.screen.mini.selected{background:white;box-shadow:0 1px 6px #2e2b2b12}
 .mini-time{min-width:58px;font-size:11px;color:#8a8378}
 .mini-who{min-width:0}.mini-who strong{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-who small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.screen.mini .status:not(.done){display:none}
+.screen.mini .status:not(.done):not(.outcome){display:none}
 .screen.mini .status{padding:3px 7px;font-size:10px}
+
+/* Screens that didn't happen: no-show / rescheduled */
+.outcome-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:13px;color:#6b645b}
+.outcome-row .inline-message{flex-basis:100%;margin:0}
+.reschedule-form{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.reschedule-form input{font:inherit;font-size:13px;padding:5px 8px;border:1px solid #d8d0c4;border-radius:6px;background:#fff}
+.reschedule-form input[type=text]{width:150px}
+.noshow-hint{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff6e0;border:1px solid #f0d9a0;font-size:14px;line-height:1.45}
+.noshow-hint button{margin-left:6px}
+.wu-hero.did-not-happen{background:#f4f1ec;border-color:#ddd5c8}
+.wu-hero.did-not-happen .wu-badge{background:#8a8378;color:#fff}
+.outcome-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.footer-actions{display:inline-flex;gap:10px;align-items:center}
+.status.outcome{background:#ece8e1;color:#6b645b}
