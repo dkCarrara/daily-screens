@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Daily Screens</title>
+  <rect width="64" height="64" rx="14" fill="#2E2B2B"/>
+  <!-- An open flipbook: script on the left, the candidate on the right -->
+  <path d="M10 17c7-2 14-1 20 3v30c-6-4-13-5-20-3z" fill="#F5F1EA"/>
+  <path d="M54 17c-7-2-14-1-20 3v30c6-4 13-5 20-3z" fill="#F5F1EA"/>
+  <path d="M15 25h10M15 31h10M15 37h7" stroke="#2E2B2B" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M38.5 34l4.5 4.5 7.5-9.5" fill="none" stroke="#EB4C18" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
