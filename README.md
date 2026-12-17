@@ -69,6 +69,13 @@ Then open **http://localhost:4301**. Prefer double-clicking? Use `start.command`
 
 No git? On GitHub choose **Code → Download ZIP**, unzip it, and run the same `npm install` and `npm start` inside the folder.
 
+### For engineers: configure, test, check
+
+- **Configure:** nothing is required. The optional environment settings (`PORT`, `DAILY_SCREENS_SCHEDULER`) are listed in `.env.example`. Everything else is set in the app and saved in `data/` (git-ignored).
+- **Test:** `npm test` runs the offline tests. `npm run verify` installs a clean copy in a temp folder and walks a new user through it against a pretend Claude. Neither touches a real Ashby, Granola or Claude account.
+- **Check a machine:** `npm run doctor` checks Node, Claude Code, Chrome and the connectors.
+- **Style:** `npx prettier@3.10.3 --check "**/*.mjs" "public/*.js"` (settings in `.prettierrc.json`). `CLAUDE.md` describes how the code is laid out.
+
 ---
 
 ## First run: Get started

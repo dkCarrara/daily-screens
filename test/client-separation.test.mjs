@@ -48,20 +48,22 @@ test('a Robot Chrome window refuses unsafe client settings', () => {
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { auditCarrara, AUDIT_FILE } from '../lib/carrara-ashby.mjs';
+import { auditCarrara, CARRARA_AUDIT_FILE } from '../lib/carrara-ashby.mjs';
 
 test('the Carrara audit log records ids and outcomes, never personal details', async () => {
   const dir = (await mkdtemp(join(tmpdir(), 'audit-'))) + '/';
   await auditCarrara('write-up note saved', { screenId: 's1', carraraId: 'c-9', ok: true }, dir);
   await auditCarrara(
     'write-up note saved',
-    { screenId: 's2', ok: false, error: 'x'.repeat(500) },
+    { screenId: 's2', ok: false, error: new Error('Jane Testperson already exists') },
     dir,
   );
-  const lines = (await readFile(dir + AUDIT_FILE, 'utf8')).trim().split('\n').map(JSON.parse);
+  const raw = await readFile(dir + CARRARA_AUDIT_FILE, 'utf8');
+  assert.ok(!raw.includes('Jane'), 'an error message never reaches the log');
+  const lines = raw.trim().split('\n').map(JSON.parse);
   assert.equal(lines.length, 2);
   assert.deepEqual(Object.keys(lines[0]).sort(), ['action', 'at', 'carraraId', 'ok', 'screenId']);
-  assert.ok(lines[1].error.length <= 160);
+  assert.equal(lines[1].error, 'Error');
 });
 
 import { publicHttps } from '../lib/clients.mjs';

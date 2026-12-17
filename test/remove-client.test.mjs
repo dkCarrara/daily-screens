@@ -107,6 +107,15 @@ test('removing a client takes out its jobs, scripts and prompts, keeps a copy, k
       1,
       'saved screens stay',
     );
+    const audit = readFileSync(join(tmp, 'data/audit.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .map(JSON.parse);
+    assert.deepEqual(
+      audit.map(a => [a.action, a.client]),
+      [['client removed', 'acme']],
+      'the removal is in the audit log',
+    );
     const backup = readdirSync(join(tmp, 'data/removed'));
     assert.equal(backup.length, 1);
     const b = JSON.parse(readFileSync(join(tmp, 'data/removed', backup[0]), 'utf8'));

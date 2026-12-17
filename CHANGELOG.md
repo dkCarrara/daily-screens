@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2
+A final pass against Carrara's engineering standards. Nothing changes in how you use it.
+- **No error is swallowed silently.** The few "try, and carry on if it fails" steps in Robot Chrome (scrolling, closing a tab, bringing the form forward) now log what kind of error it was, never candidate details.
+- **One audit log for sensitive actions.** Removing a client or the sample data is now recorded in `data/audit.log`, next to the Carrara Ashby log. A failed write records only the kind of error, never its message, because messages can name people. Both are tested.
+- **README** now tells an engineer how to configure, test and check the app.
+- 98 tests, 27 clean-install checks, `npm audit` clean.
+
 ## 0.9.1
 - **A tab icon.** Daily Screens now has its own icon (an open flipbook with a check), so you can spot its tab. It also sits next to the name on the Today page, and shows on the demo.
 
