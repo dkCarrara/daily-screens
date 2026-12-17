@@ -76,6 +76,7 @@ function todo(m) {
   const missed = [
     m.noShows && `${m.noShows} no-show${m.noShows === 1 ? '' : 's'}`,
     m.rescheduled && `${m.rescheduled} rescheduled`,
+    m.notScreens && `${m.notScreens} not a screen`,
   ].filter(Boolean);
   if (missed.length) items.push(`<span class="muted-note">${missed.join(' · ')}</span>`);
   return `<div class="todo">${items.length ? items.join('') : m.total ? '<span>✓ Nothing waiting on you</span>' : ''}</div>`;

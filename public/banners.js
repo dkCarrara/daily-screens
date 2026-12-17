@@ -1,6 +1,6 @@
 // The bars under the Today page's top bar (sample data, the Carrara Ashby nudge, the auto-check
 // line), and two aids for presenting the app in a deck.
-import { $, api, removeSampleData } from './common.js';
+import { $, api, esc, removeSampleData } from './common.js';
 
 function addBar(className, html) {
   const bar = document.createElement('div');
@@ -54,6 +54,42 @@ async function carraraNudge() {
   });
 }
 
+/* Interviews the pull held back because it couldn't tell they were screens. One bar per client and
+   interview name: Yes adds them (and remembers the name), No skips them from now on. */
+async function heldBar() {
+  let held;
+  try {
+    ({ held } = await api('/api/screen-check'));
+  } catch {
+    return console.warn('[held-bar] Could not load the interviews waiting for an answer.');
+  }
+  for (const g of held) {
+    const who = g.screens
+      .map(s => `${s.name} (${s.date}${s.time ? ', ' + s.time : ''})`)
+      .join(', ');
+    const bar = addBar(
+      'nudge-bar held-bar',
+      `<span><b>Is "${esc(g.interview || 'an interview with no name')}" a screen?</b> ${esc(g.client)}: ${esc(who)}. It isn't on your day until you say.</span><button type="button" data-answer="yes">Yes, it's a screen</button><button type="button" data-answer="no">No, skip these</button>`,
+    );
+    bar.addEventListener('click', async e => {
+      const button = e.target.closest('button[data-answer]');
+      if (!button) return;
+      bar.querySelectorAll('button').forEach(b => (b.disabled = true));
+      try {
+        await api('/api/screen-check', {
+          client: g.client,
+          interview: g.interview,
+          isScreen: button.dataset.answer === 'yes',
+        });
+        location.reload();
+      } catch (err) {
+        bar.querySelector('span').textContent = err.message;
+        bar.querySelectorAll('button').forEach(b => (b.disabled = false));
+      }
+    });
+  }
+}
+
 /* A thin status line: when the app last checked for screens, what it found, and when it checks next. */
 async function autoCheckLine() {
   let st;
@@ -92,7 +128,7 @@ async function showBars() {
   }
   // With sample data, the sample bar shows and the setup wizard comes first.
   if (setup.hasSample) sampleBar();
-  else await Promise.all([carraraNudge(), autoCheckLine()]);
+  else await Promise.all([carraraNudge(), autoCheckLine(), heldBar()]);
 }
 showBars();
 

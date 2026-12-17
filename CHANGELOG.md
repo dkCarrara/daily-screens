@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.3
+Screens are screens. A debrief on your Ashby Upcoming page was being pulled in as a screen, fetched, drafted and added to Carrara's Ashby. Two checks now stop that.
+- **Check 1, at the pull.** Each interview's own name ("Recruiter Screen", "Debrief (Executive Interview)") is read. Debriefs, onsites, panels, final rounds and similar are skipped, and rows that say "Debrief" are skipped before any page is opened. Names with "screen" in them go through. Anything else is held back: Today shows **"Is <name> a screen?"** with Yes and No, and nothing is added (or sent to Carrara) until you answer. Your answer is remembered for that client.
+- **Check 2, before drafting.** After the transcript arrives, Claude reads only its opening and says whether it is a screen with that candidate. Not a screen: the screen is marked **Not a screen**, nothing is drafted. Unsure: it waits for you ("Yes, write it up" or "Not a screen"). If Claude can't be reached, it waits too.
+- **New status: Not a screen.** Like No show: no fetch, draft, Fill or Carrara record, not counted as held, its own count on the Calendar, and Undo. If the person was already added to Carrara's Ashby, the screen says so with a link; removing them there is up to you.
+- 109 tests, 29 clean-install checks.
+
 ## 0.9.2
 A final pass against Carrara's engineering standards. Nothing changes in how you use it.
 - **No error is swallowed silently.** The few "try, and carry on if it fails" steps in Robot Chrome (scrolling, closing a tab, bringing the form forward) now log what kind of error it was, never candidate details.

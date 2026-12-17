@@ -1,8 +1,9 @@
 /* Simple, honest numbers for the Calendar tab. One file, used by the browser and by the tests.
    A "screen" here is { id, name, client, role, date:'YYYY-MM-DD', time, status, hasTranscript, hasWriteup }.
-   status is one of: Scheduled, Screened, Drafted, Final, Filled, In Ashby, or No show / Rescheduled
-   (screens that didn't happen: counted on their own, never as held or still ahead). */
-export const didNotHappen = s => s.status === 'No show' || s.status === 'Rescheduled';
+   status is one of: Scheduled, Screened, Drafted, Final, Filled, In Ashby, or No show / Rescheduled /
+   Not a screen (screens that didn't happen: counted on their own, never as held or still ahead). */
+export const didNotHappen = s =>
+  s.status === 'No show' || s.status === 'Rescheduled' || s.status === 'Not a screen';
 // It happened if you've marked it or have a transcript/write-up, and it wasn't a no-show or reschedule.
 export const isHeld = s =>
   !didNotHappen(s) && (s.status !== 'Scheduled' || !!s.hasWriteup || !!s.hasTranscript);
@@ -19,6 +20,7 @@ export function summarize(screens, { from = null, to = null, today }) {
     unmarked: rows.filter(s => isPending(s) && s.date < today).length, // date has passed, never marked screened
     noShows: rows.filter(s => s.status === 'No show').length,
     rescheduled: rows.filter(s => s.status === 'Rescheduled').length,
+    notScreens: rows.filter(s => s.status === 'Not a screen').length,
     written: held.filter(s => s.hasWriteup).length,
     inAshby: held.filter(s => s.status === 'In Ashby').length,
     needWriteup: held.filter(s => !s.hasWriteup).length, // happened, no feedback drafted yet

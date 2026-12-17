@@ -625,6 +625,83 @@ await scenario(
     eq(cal.find(s => s.id === ids.alan).status, 'Rescheduled', 'old screen stays Rescheduled');
   },
 );
+await scenario(
+  'NOT A SCREEN: a debrief marked Not a screen gets no write-up, no Carrara record, and counts on its own',
+  async () => {
+    // Added while Carrara is off, so nothing has gone to Carrara before it is marked.
+    await must('/api/config', { carraraEnabled: false });
+    const a = await must('/api/setup/candidate', {
+      client: 'January',
+      role: 'Senior Product Manager',
+      name: 'Debbie Brief',
+      time: '12:00 PM',
+    });
+    await must('/api/state/' + a.id, { status: 'Not a screen' });
+    eq(
+      (await day()).find(x => x.id === a.id).status,
+      'Not a screen',
+      'status should be Not a screen',
+    );
+    const r = await post('/api/writeup', { id: a.id });
+    ok(r.status === 400 && /Not a screen/.test(r.json?.error || ''), 'write-up must be refused');
+    const writes = async () => {
+      const m = (await mock()).ashby || {};
+      return (m.candidates || []).length + (m.applications || []).length;
+    };
+    await must('/api/config', { carraraEnabled: true });
+    const before = await writes();
+    await post('/api/carrara/add', { id: a.id });
+    eq(await writes(), before, 'a meeting that was not a screen must never be added to Carrara');
+    const cal = (await get('/api/calendar')).json.screens;
+    eq(cal.find(s => s.id === a.id).status, 'Not a screen', 'the calendar shows it');
+    await must('/api/state/' + a.id, { status: 'Scheduled' });
+    eq((await day()).find(x => x.id === a.id).status, 'Scheduled', 'Undo brings it back');
+  },
+);
+await scenario(
+  'IS THIS A SCREEN?: an interview the pull could not place waits for an answer; Yes adds it, No skips the name',
+  async () => {
+    const today = (await get('/api/calendar')).json.today;
+    const held = (id, interview) => ({
+      id,
+      name: 'Held ' + id,
+      firstName: 'Held',
+      role: 'Senior Product Manager',
+      client: 'January',
+      interview,
+      time: '9:00 AM',
+      screenDate: today,
+      live: true,
+      briefingUrl: 'https://app.ashbyhq.com/interview-briefings/' + id,
+    });
+    await writeFile(
+      join(app, 'data/held-screens.json'),
+      JSON.stringify({ screens: [held('h1', 'Intro call'), held('h2', 'HM chat')] }),
+    );
+    let g = (await get('/api/screen-check')).json.held;
+    eq(g.length, 2, 'two interview names wait for an answer');
+    ok(!(await day()).some(c => c.id === 'h1'), 'a held interview is not on the day yet');
+    await must('/api/screen-check', { client: 'January', interview: 'Intro call', isScreen: true });
+    ok(
+      (await day()).some(c => c.id === 'h1'),
+      'Yes puts it on the day',
+    );
+    const r = await must('/api/screen-check', {
+      client: 'January',
+      interview: 'HM chat',
+      isScreen: false,
+    });
+    eq(r.held.length, 0, 'nothing left to ask');
+    ok(!(await day()).some(c => c.id === 'h2'), 'No keeps it off the day');
+    const clients = (await get('/api/clients')).json;
+    const jan = (Array.isArray(clients) ? clients : clients.clients).find(
+      c => c.name === 'January',
+    );
+    eq(JSON.stringify(jan.notScreenInterviews), '["HM chat"]', 'the No is remembered');
+    const bars = (await get('/banners.js')).text;
+    ok(bars.includes('/api/screen-check'), 'Today shows the "Is this a screen?" bar');
+  },
+);
 await scenario('settings: the doctor panel is wired into the Settings page', async () => {
   const panel = (await get('/settings.js')).text;
   ok(panel.includes('/api/setup/doctor'), 'the doctor panel should call the doctor');

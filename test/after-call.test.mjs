@@ -100,6 +100,7 @@ function harness(
     writeFails = false,
     prompts = [{ slug: 'p', name: 'P', client: 'X', instructions: 'i', reference: '' }],
     conf = {},
+    verdict = 'screen',
   } = {},
 ) {
   const saved = {},
@@ -130,6 +131,10 @@ function harness(
           if (writeFails) throw new Error('claude is signed out');
           return '## Notes\nGood call.';
         },
+        check: async c => {
+          calls.push('check ' + c.id);
+          return { verdict, reason: 'It reads like a debrief.' };
+        },
         save: async (id, patch) => {
           saved[id] = { ...(saved[id] || {}), ...patch };
           const c = cands.find(x => x.id === id);
@@ -146,7 +151,7 @@ test('end to end: call over -> fetch transcript -> draft feedback -> tell the re
     r.map(x => x.did),
     ['fetched', 'drafted'],
   );
-  assert.deepEqual(h.calls, ['get c1', 'write']);
+  assert.deepEqual(h.calls, ['get c1', 'check c1', 'write']);
   assert.equal(h.saved.c1.status, 'Drafted');
   assert.equal(h.saved.c1.autoDrafted, true);
   assert.match(h.saved.c1.transcriptSource, /Granola \(auto\)/);
@@ -193,4 +198,34 @@ test('automatic drafts stop at the daily limit, so a glitch cannot run up Claude
     ['fetched', 'draft-limit'],
   );
   assert.ok(!h.calls.includes('write'));
+});
+
+test('check 2: a transcript that is not a screen is marked Not a screen and never drafted', async () => {
+  const h = harness([C()], { verdict: 'not_screen' });
+  const r = await h.run(at(11, 0));
+  assert.deepEqual(
+    r.map(x => x.did),
+    ['fetched', 'not-a-screen'],
+  );
+  assert.ok(!h.calls.includes('write'));
+  assert.equal(h.saved.c1.status, 'Not a screen');
+  assert.equal(h.saved.c1.auto.screenCheckReason, 'It reads like a debrief.');
+  assert.deepEqual(await h.run(at(12, 0)), [], 'and it is left alone after that');
+});
+test('check 2: unsure waits for the recruiter, without drafting or asking Claude again', async () => {
+  const h = harness([C()], { verdict: 'unsure' });
+  assert.deepEqual(
+    (await h.run(at(11, 0))).map(x => x.did),
+    ['fetched', 'screen-unsure'],
+  );
+  assert.equal(h.saved.c1.status, 'Screened', 'not marked as anything else');
+  const checks = h.calls.filter(c => c.startsWith('check')).length;
+  await h.run(at(12, 0));
+  assert.equal(h.calls.filter(c => c.startsWith('check')).length, checks);
+  assert.ok(!h.calls.includes('write'));
+});
+test('check 2: a screen already confirmed is not checked again', async () => {
+  const h = harness([C({ transcript: 't', auto: { screenCheck: 'screen' } })]);
+  await h.run(at(11, 0));
+  assert.deepEqual(h.calls, ['write']);
 });
