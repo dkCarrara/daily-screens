@@ -183,34 +183,25 @@ function ashbyCard(c) {
   return `<section class="card ashby-card"><div class="card-head"><h2>Into Ashby</h2><span class="eyebrow-house">03 · Review & save</span></div><div class="ashby-actions"><div><h3>Client's copy</h3><button data-action="fill" ${!c.writeup || c.fictional ? 'disabled' : ''} ${c.fictional ? 'title="Sample candidate: nothing to fill"' : ''}>Fill with Robot Chrome</button><p class="form-help">${fillHelp}</p>${fillResult(c.fillResult)}${c.status === 'Filled' ? '<button class="text-button" data-action="submitted">I submitted it</button>' : ''}${statusP('fill-message')}</div><div><h3>Carrara's copy</h3><span ${!on ? 'title="Turn on in Carrara Ashby tab"' : ''}><button data-action="preview" ${!on || !c.writeup ? 'disabled' : ''}>Save to Carrara Ashby</button></span><p class="form-help">${on ? 'Preview the candidate and note before sending.' : 'Turn on in Carrara Ashby tab'}</p>${carraraLine(c)}${c.savedToCarrara ? newTab(c.carraraUrl, '✓ Saved to Carrara ↗') : ''}${statusP('save-message')}</div></div></section>`;
 }
 
-/* Screens that didn't happen: no-show, rescheduled, or a meeting that wasn't a screen. */
+/* Screens that didn't happen: no-show or rescheduled. ("Not a screen" is taken off the list.) */
 const DID_NOT_HAPPEN = ['No show', 'Rescheduled', 'Not a screen'];
 const rescheduling = new Set(); // screens whose "new date" form is open
 
 function didNotHappenCard(c) {
   const first = esc(c.firstName || c.name.split(' ')[0]);
   const moved = c.rescheduledTo ? state.day.candidates.find(x => x.id === c.rescheduledTo) : null;
-  const head = {
-    'No show': `${first} didn't show.`,
-    Rescheduled: `${first}'s screen was rescheduled.`,
-    'Not a screen': `This wasn't a screen with ${first}.`,
-  }[c.status];
-  const why = c.auto?.screenCheckReason ? `${sentence(c.auto.screenCheckReason)} ` : '';
-  const inCarrara = c.carraraCandidateId
-    ? ` ${first} was added to Carrara's Ashby when this was pulled. If they shouldn't be there, remove them there yourself: ${newTab(c.carraraUrl, 'open in Carrara ↗')}`
-    : '';
+  const head =
+    c.status === 'No show' ? `${first} didn't show.` : `${first}'s screen was rescheduled.`;
   const sub =
-    c.status === 'Not a screen'
-      ? `${why}Nothing is drafted or filled for it, and it isn't counted as a screen.${inCarrara}`
-      : c.status === 'No show'
-        ? 'Nothing is fetched or drafted for this screen, and nothing goes to Ashby.'
-        : moved
-          ? `The new screen is on ${esc(moved.screenDate)}${moved.time && moved.time !== '—' ? ' at ' + esc(moved.time) : ''}. It has the same résumé and Ashby link.`
-          : 'Nothing is fetched or drafted for this screen. The new time will show up with your next "Get today\'s screens", or add it here.';
+    c.status === 'No show'
+      ? 'Nothing is fetched or drafted for this screen, and nothing goes to Ashby.'
+      : moved
+        ? `The new screen is on ${esc(moved.screenDate)}${moved.time && moved.time !== '—' ? ' at ' + esc(moved.time) : ''}. It has the same résumé and Ashby link.`
+        : 'Nothing is fetched or drafted for this screen. The new time will show up with your next "Get today\'s screens", or add it here.';
   const kept = c.setAsideWriteup
     ? ' The draft made from the call is kept, and comes back if you undo.'
     : '';
-  return `<section class="wu-hero did-not-happen"><div class="wu-badge">${{ 'No show': '∅', Rescheduled: '↻' }[c.status] || '⊘'}</div><div class="wu-body"><div class="wu-eyebrow">${esc(c.status.toUpperCase())}</div><h2>${head}</h2><p>${sub}${kept}</p><div class="outcome-actions">${c.status === 'Rescheduled' && !moved ? rescheduleForm(c, 'Add the new time') : ''}<button class="secondary" data-action="undo-outcome">Undo</button></div>${statusP('outcome-message')}</div></section>`;
+  return `<section class="wu-hero did-not-happen"><div class="wu-badge">${c.status === 'No show' ? '∅' : '↻'}</div><div class="wu-body"><div class="wu-eyebrow">${esc(c.status.toUpperCase())}</div><h2>${head}</h2><p>${sub}${kept}</p><div class="outcome-actions">${c.status === 'Rescheduled' && !moved ? rescheduleForm(c, 'Add the new time') : ''}<button class="secondary" data-action="undo-outcome">Undo</button></div>${statusP('outcome-message')}</div></section>`;
 }
 
 function rescheduleForm(c, label = 'Save new time') {
@@ -303,7 +294,10 @@ export const screenActions = {
   'not-a-screen': {
     target: '#outcome-message',
     async run({ c }) {
-      await savePatch(c.id, { status: 'Not a screen' });
+      // Not a screen: it comes off the day list (Undo sits under the list).
+      await api('/api/state/' + encodeURIComponent(c.id), { status: 'Not a screen' });
+      state.selected = null;
+      setDay(await api('/api/day'));
       render();
     },
   },

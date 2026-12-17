@@ -196,7 +196,14 @@ function closeFetchPopover(restoreFocus = false) {
 function railControls() {
   if (state.viewState.embed) return '';
   const choices = fetchClients();
-  return `<div class="calendar-load"><div class="fetch-picker"><button class="secondary" data-action="fetch-day" aria-expanded="false" aria-controls="fetch-popover" ${state.fetching ? 'disabled' : ''}>Get today's screens</button><div id="fetch-popover" class="fetch-popover" hidden><p>Choose a client</p><label><input id="include-tomorrow" type="checkbox"> Include tomorrow</label>${choices.map(c => `<button class="secondary" data-fetch-client="${esc(c.key)}">${mark(c)}${esc(c.name)}</button>`).join('')}${choices.length ? '' : '<p>No clients configured yet.</p>'}</div></div><p id="calendar-message" role="status">${esc(state.fetchProgress)}</p></div>`;
+  return `<div class="calendar-load"><div class="fetch-picker"><button class="secondary" data-action="fetch-day" aria-expanded="false" aria-controls="fetch-popover" ${state.fetching ? 'disabled' : ''}>Get today's screens</button><div id="fetch-popover" class="fetch-popover" hidden><p>Choose a client</p><label><input id="include-tomorrow" type="checkbox"> Include tomorrow</label>${choices.map(c => `<button class="secondary" data-fetch-client="${esc(c.key)}">${mark(c)}${esc(c.name)}</button>`).join('')}${choices.length ? '' : '<p>No clients configured yet.</p>'}</div></div><p id="calendar-message" role="status">${esc(state.fetchProgress)}</p>${removedLine()}</div>`;
+}
+
+/* Meetings marked "Not a screen" are off the list; this one line brings one back if it was a mistake. */
+function removedLine() {
+  const removed = state.day.removed || [];
+  if (!removed.length) return '';
+  return `<p class="removed-line">Removed, not screens: ${removed.map(r => `${esc(r.name)} <button class="text-button" data-restore-screen="${esc(r.id)}">Undo</button>`).join(' · ')}</p>`;
 }
 
 const fetchDay = {
@@ -346,6 +353,12 @@ const { editorState: E, settingsTransition: leaveEditor } = editor;
 /* Buttons that move around or open things, by their data- attribute: (its value, the button).
    Checked in this order; the first attribute the button has wins. */
 const buttonHandlers = {
+  async restoreScreen(id) {
+    await api('/api/state/' + encodeURIComponent(id), { status: 'Scheduled' });
+    state.selected = id;
+    setDay(await api('/api/day'));
+    render();
+  },
   jobDetails(_, b) {
     const job = state.jobList.find(j => j.slug === candidate()?.jobSlug);
     if (!job) return;

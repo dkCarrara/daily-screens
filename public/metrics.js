@@ -20,7 +20,6 @@ export function summarize(screens, { from = null, to = null, today }) {
     unmarked: rows.filter(s => isPending(s) && s.date < today).length, // date has passed, never marked screened
     noShows: rows.filter(s => s.status === 'No show').length,
     rescheduled: rows.filter(s => s.status === 'Rescheduled').length,
-    notScreens: rows.filter(s => s.status === 'Not a screen').length,
     written: held.filter(s => s.hasWriteup).length,
     inAshby: held.filter(s => s.status === 'In Ashby').length,
     needWriteup: held.filter(s => !s.hasWriteup).length, // happened, no feedback drafted yet

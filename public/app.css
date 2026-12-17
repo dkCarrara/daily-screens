@@ -150,3 +150,4 @@ button.screen.mini.selected{background:white;box-shadow:0 1px 6px #2e2b2b12}
 .footer-actions{display:inline-flex;gap:10px;align-items:center}
 .status.outcome{background:#ece8e1;color:#6b645b}
 .wordmark img.app-mark{width:30px;height:30px;filter:none}.wordmark .app-mark+span{margin-left:-10px}
+.removed-line{font-size:12px;color:#8a8278;margin:8px 0 0}

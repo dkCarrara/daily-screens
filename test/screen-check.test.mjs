@@ -113,15 +113,10 @@ test('Not a screen is a status like No show: no draft, no metrics, undo says it 
   const undo = changeStatus(marked, 'Scheduled');
   assert.equal(undo.auto.screenCheck, 'screen', 'the transcript check will not ask again');
   assert.throws(() => changeStatus({ status: 'In Ashby', writeup: 'x' }, 'Not a screen'));
-  const m = summarize(
-    [
-      { date: '2026-12-15', status: 'Not a screen', hasTranscript: true },
-      { date: '2026-12-15', status: 'Screened' },
-    ],
-    { today: '2026-12-16' },
-  );
-  assert.equal(m.held, 1);
-  assert.equal(m.notScreens, 1);
+  const m = summarize([{ date: '2026-12-15', status: 'Not a screen', hasTranscript: true }], {
+    today: '2026-12-16',
+  });
+  assert.equal(m.held, 0, 'never counted as held');
 });
 
 test('held interviews: Yes adds them and remembers the name; No drops them, logs it, and skips the name', async () => {

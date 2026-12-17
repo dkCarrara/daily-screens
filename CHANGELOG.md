@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.4
+- **Not a screen now removes it.** A meeting marked Not a screen (by you or by the transcript check) comes off Today and the Calendar, and out of the numbers, instead of staying as a grey card. One small line under the list ("Removed, not screens: … Undo") brings it back if it was a mistake.
+
 ## 0.9.3
 Screens are screens. A debrief on your Ashby Upcoming page was being pulled in as a screen, fetched, drafted and added to Carrara's Ashby. Two checks now stop that.
 - **Check 1, at the pull.** Each interview's own name ("Recruiter Screen", "Debrief (Executive Interview)") is read. Debriefs, onsites, panels, final rounds and similar are skipped, and rows that say "Debrief" are skipped before any page is opened. Names with "screen" in them go through. Anything else is held back: Today shows **"Is <name> a screen?"** with Yes and No, and nothing is added (or sent to Carrara) until you answer. Your answer is remembered for that client.

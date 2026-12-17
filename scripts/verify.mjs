@@ -626,7 +626,7 @@ await scenario(
   },
 );
 await scenario(
-  'NOT A SCREEN: a debrief marked Not a screen gets no write-up, no Carrara record, and counts on its own',
+  'NOT A SCREEN: a debrief marked Not a screen comes off Today and the Calendar, gets no write-up or Carrara record, and Undo brings it back',
   async () => {
     // Added while Carrara is off, so nothing has gone to Carrara before it is marked.
     await must('/api/config', { carraraEnabled: false });
@@ -637,10 +637,11 @@ await scenario(
       time: '12:00 PM',
     });
     await must('/api/state/' + a.id, { status: 'Not a screen' });
-    eq(
-      (await day()).find(x => x.id === a.id).status,
-      'Not a screen',
-      'status should be Not a screen',
+    const d = (await get('/api/day')).json;
+    ok(!d.candidates.some(x => x.id === a.id), 'it is taken off the day list');
+    ok(
+      d.removed.some(x => x.id === a.id && x.name === 'Debbie Brief'),
+      'a short "removed" list keeps it, so it can be brought back',
     );
     const r = await post('/api/writeup', { id: a.id });
     ok(r.status === 400 && /Not a screen/.test(r.json?.error || ''), 'write-up must be refused');
@@ -653,7 +654,7 @@ await scenario(
     await post('/api/carrara/add', { id: a.id });
     eq(await writes(), before, 'a meeting that was not a screen must never be added to Carrara');
     const cal = (await get('/api/calendar')).json.screens;
-    eq(cal.find(s => s.id === a.id).status, 'Not a screen', 'the calendar shows it');
+    ok(!cal.some(s => s.id === a.id), 'it is not on the Calendar or in its numbers');
     await must('/api/state/' + a.id, { status: 'Scheduled' });
     eq((await day()).find(x => x.id === a.id).status, 'Scheduled', 'Undo brings it back');
   },
