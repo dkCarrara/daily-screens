@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.5
+- **Submitted, then confirmed.** "I submitted it" now marks the screen **Marked submitted** (your word), then Robot Chrome opens the candidate's Ashby page once and reads your badge on this interview: a score means **Confirmed ✓**, a "?" means it isn't in yet, and anything it can't find is "couldn't confirm", never a guess. The first morning check each day also checks up to 10 marked or filled screens from the last week. Only Ashby can confirm: the app never sets it from a click.
+- **Into Ashby is three steps:** 1 Client's copy, 2 Carrara's copy, 3 Done ✓.
+- **The left-hand list shows what's left.** Today's calls still to come, then **To process** (calls that happened but aren't finished, any day, as full cards with Client · Carrara · Done), then Coming up, then **Finished** as compact rows folded by day.
+- **Fixes:** a field's label no longer reads "Recruiter NotesSaved" after Fill; a screen no longer keeps a general Ashby page (like /candidates/pipeline) as its candidate link.
+- 117 tests, 30 clean-install checks.
+
 ## 0.9.4
 - **Not a screen now removes it.** A meeting marked Not a screen (by you or by the transcript check) comes off Today and the Calendar, and out of the numbers, instead of staying as a grey card. One small line under the list ("Removed, not screens: … Undo") brings it back if it was a mistake.
 

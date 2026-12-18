@@ -162,8 +162,9 @@ screen is added by hand), the candidate is added to Carrara's Ashby automaticall
 ## Testing without touching anyone's Ashby
 - **`npm run verify` before every release.** It copies the working tree to a fresh temp folder with empty `data/`, runs it with a pretend `claude` (`test/mock-bin/claude`, steered by a JSON control file), and walks a new recruiter through the wizard, role matching, write-up, transcript and Carrara. It never opens Chrome or touches a real Ashby, Granola or Carrara. Add a scenario to `scripts/verify.mjs` for every bug you fix. Fill runs against a fake form in `test/fill.test.mjs`. Not covered yet: Get today's screens against a fake page, a browser click-through, Windows.
 - **`npm run doctor`** (also Settings, Check this computer) is the preflight; extend `lib/doctor.mjs` when a new outside dependency is added.
-- When you start a throwaway copy of the app to test (with fake clients), **always set `DAILY_SCREENS_SCHEDULER=off`**, or its auto-check can run
-  and try to open Chrome. The scheduler also never reopens Robot Chrome for a client that was never connected, but don't rely on that.
+- When you start a throwaway copy of the app to test (with fake clients), **always set `DAILY_SCREENS_SCHEDULER=off`, put `test/mock-bin` first on `PATH` (with `MOCK_CONTROL`/`MOCK_LOG` in a scratch folder), and leave Carrara off**, or its auto-check can run
+  and try to open Chrome. With the real `claude` on PATH and Carrara on, adding a screen
+  writes a real candidate to Carrara's Ashby. Afterwards, check the copy's `data/carrara-audit.log` is empty. The scheduler also never reopens Robot Chrome for a client that was never connected, but don't rely on that.
 - `npm test` runs the offline checks (the Screen-a-lytics numbers and the scheduling). Add tests there rather than testing against real Ashby.
 - The Calendar tab and its numbers are read only from the app's own data (`/api/calendar`). Never read Ashby to compute them.
 

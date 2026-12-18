@@ -3,6 +3,7 @@ import {
   summarize,
   isHeld,
   didNotHappen,
+  isSubmitted,
   weekStart,
   monthStart,
   monthEnd,
@@ -23,7 +24,8 @@ const color = name => clients.find(c => c.name === name)?.color || '#6b645b';
 const badge = s => {
   if (didNotHappen(s)) return [s.status, 'b-out'];
   if (isHeld(s)) {
-    if (s.status === 'In Ashby') return ['Submitted ✓', 'b-ashby'];
+    if (s.status === 'Confirmed') return ['Confirmed ✓', 'b-ashby'];
+    if (s.status === 'In Ashby') return ['Marked submitted', 'b-ashby'];
     if (s.hasWriteup) return ['Drafted', 'b-draft'];
     return ['Needs write-up', 'b-need'];
   }
@@ -179,7 +181,7 @@ function render() {
       d.first === 'need'
         ? isHeld(s) && !s.hasWriteup
         : d.first === 'submit'
-          ? isHeld(s) && s.hasWriteup && s.status !== 'In Ashby'
+          ? isHeld(s) && s.hasWriteup && !isSubmitted(s)
           : !isHeld(s) && !didNotHappen(s) && s.date < today,
     );
     if (t) open(t);

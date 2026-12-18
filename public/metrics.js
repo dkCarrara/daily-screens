@@ -1,7 +1,18 @@
 /* Simple, honest numbers for the Calendar tab. One file, used by the browser and by the tests.
    A "screen" here is { id, name, client, role, date:'YYYY-MM-DD', time, status, hasTranscript, hasWriteup }.
-   status is one of: Scheduled, Screened, Drafted, Final, Filled, In Ashby, or No show / Rescheduled /
+   status is one of: Scheduled, Screened, Drafted, Final, Filled, In Ashby (marked submitted),
+   Confirmed (Ashby shows the score), or No show / Rescheduled /
    Not a screen (screens that didn't happen: counted on their own, never as held or still ahead). */
+// Feedback submitted in the client's Ashby: marked by the recruiter, or confirmed in Ashby.
+export const isSubmitted = s => s.status === 'In Ashby' || s.status === 'Confirmed';
+/* A screen's last three steps: the client's copy submitted, Carrara's copy saved (or Carrara is off),
+   and done. A screen that didn't happen has nothing left to do. */
+export function finishSteps(c, carraraOn) {
+  if (didNotHappen(c)) return { client: true, carrara: true, done: true, started: false };
+  const client = isSubmitted(c),
+    carrara = !carraraOn || !!c.savedToCarrara;
+  return { client, carrara, done: client && carrara, started: c.status !== 'Scheduled' };
+}
 export const didNotHappen = s =>
   s.status === 'No show' || s.status === 'Rescheduled' || s.status === 'Not a screen';
 // It happened if you've marked it or have a transcript/write-up, and it wasn't a no-show or reschedule.
@@ -21,9 +32,9 @@ export function summarize(screens, { from = null, to = null, today }) {
     noShows: rows.filter(s => s.status === 'No show').length,
     rescheduled: rows.filter(s => s.status === 'Rescheduled').length,
     written: held.filter(s => s.hasWriteup).length,
-    inAshby: held.filter(s => s.status === 'In Ashby').length,
+    inAshby: held.filter(isSubmitted).length,
     needWriteup: held.filter(s => !s.hasWriteup).length, // happened, no feedback drafted yet
-    toSubmit: held.filter(s => s.hasWriteup && s.status !== 'In Ashby').length, // drafted, not marked submitted in Ashby yet
+    toSubmit: held.filter(s => s.hasWriteup && !isSubmitted(s)).length, // drafted, not marked submitted in Ashby yet
   };
   out.writtenPct = pct(out.written, out.held);
   out.inAshbyPct = pct(out.inAshby, out.held);
@@ -41,7 +52,7 @@ export function summarize(screens, { from = null, to = null, today }) {
     if (isHeld(s)) {
       c.held++;
       if (s.hasWriteup) c.written++;
-      if (s.status === 'In Ashby') c.inAshby++;
+      if (isSubmitted(s)) c.inAshby++;
     }
     byClient.set(s.client, c);
     const d = byDay.get(s.date) || { date: s.date, total: 0, held: 0 };

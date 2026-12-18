@@ -1,7 +1,7 @@
 // The Write up tab (where the screen stands, the transcript, the drafted feedback, getting it into
 // Ashby), what its buttons do, and the Carrara Ashby page with the save preview.
 import { $, api, message, esc, newTab, statusP, listItems } from './common.js';
-import { endsAt } from './metrics.js';
+import { endsAt, isSubmitted, finishSteps } from './metrics.js';
 import { state, render, candidate, setDay, flush, savePatch } from './app.js';
 import { roleBanner } from './flipbook.js';
 import { editorState } from './prompts.js';
@@ -77,9 +77,13 @@ function autoLine(c) {
 /* The drafted card's headline and the line under it: by status once it is final, filled or in
    Ashby, before that by who drafted it. */
 const HERO = {
-  'In Ashby': first => [
+  Confirmed: first => [
     `Done. ${first}'s feedback is in Ashby.`,
-    'Your screen is complete from start to finish.',
+    'Ashby shows your score on the interview, so it went through.',
+  ],
+  'In Ashby': first => [
+    `${first}'s feedback is marked submitted.`,
+    'The app checks Ashby for your score on the interview to confirm it went through.',
   ],
   Filled: first => [
     `${first}'s feedback is filled in. Read it, then submit.`,
@@ -105,8 +109,8 @@ function draftedHero(c, first) {
     first,
     esc(c.client),
   );
-  const review = ['Final', 'Filled', 'In Ashby'].includes(status) ? 'done' : 'now',
-    ashby = status === 'In Ashby' ? 'done' : status === 'Filled' ? 'now' : 'todo',
+  const review = ['Final', 'Filled', 'In Ashby', 'Confirmed'].includes(status) ? 'done' : 'now',
+    ashby = isSubmitted(c) ? 'done' : status === 'Filled' ? 'now' : 'todo',
     pop = justWritten.has(c.id);
   const confetti = pop
     ? `<div class="wu-confetti" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<span style="--i:${i}"></span>`).join('')}</div>`
@@ -162,7 +166,7 @@ function transcriptCard(c) {
 function draftCard(c, p) {
   const editing = editingDraft.has(c.id);
   const controls = `<div class="actions"><select id="model" aria-label="Claude model">${['sonnet', 'opus', 'haiku'].map(m => `<option value="${m}" ${state.model === m ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select><button data-action="write" ${writing.has(c.id) || !p ? 'disabled' : ''}>${c.writeup ? 'Write it again' : 'Write it up'}</button><span id="writing-timer" class="muted"></span></div>`;
-  const docActions = `<span class="doc-actions"><button class="secondary" data-action="toggle-edit">${editing ? 'Done editing' : 'Edit'}</button> <button class="secondary" data-action="copy">Copy</button> ${['Final', 'Filled', 'In Ashby'].includes(c.status) ? '<button class="secondary" disabled>✓ Final</button>' : '<button data-action="final">Mark final</button>'}</span>`;
+  const docActions = `<span class="doc-actions"><button class="secondary" data-action="toggle-edit">${editing ? 'Done editing' : 'Edit'}</button> <button class="secondary" data-action="copy">Copy</button> ${['Final', 'Filled', 'In Ashby', 'Confirmed'].includes(c.status) ? '<button class="secondary" disabled>✓ Final</button>' : '<button data-action="final">Mark final</button>'}</span>`;
   const promptLine = p
     ? `${esc(p.client)} · ${esc(p.name)} · <button class="text-button" data-edit-prompt="${esc(p.slug)}">Edit feedback prompt</button>`
     : `No feedback prompt for ${esc(c.client)} · ${esc(c.role)} yet.<button class="secondary" data-setup="prompt">Set one up</button>`;
@@ -172,15 +176,42 @@ function draftCard(c, p) {
   return `<section class="card writeup-card ${c.writeup ? 'has-doc' : ''}"><div class="card-head"><div><h2>${c.writeup ? 'Your feedback' : 'Write-up'}</h2><small>${promptLine}</small></div><span class="eyebrow-house">02 · Feedback</span></div>${c.writeup ? '' : controls}${statusP('write-message')}${doc}</section>`;
 }
 
-/* Client's copy (Robot Chrome types it in, you submit) and Carrara's copy (a note, after you preview). */
+/* Checks Ashby for the recruiter's score badge, and shows what it found. */
+async function confirmInAshby(c) {
+  message('#fill-message', 'Checking Ashby for your score…');
+  const after = await api('/api/ashby-confirm', { id: c.id });
+  Object.assign(c, after);
+  renderIfStillOn(c);
+}
+
+/* What Ashby showed when the app last looked. */
+function ashbyCheckLine(c) {
+  if (c.status === 'Confirmed')
+    return '<p class="form-help carrara-status ok">✓ Confirmed in Ashby: your score is on the interview.</p>';
+  if (c.status !== 'In Ashby') return '';
+  const k = c.ashbyCheck;
+  const said = k?.why
+    ? esc(k.why)
+    : "Not checked in Ashby yet. It's checked when you mark it, and each morning.";
+  return `<p class="form-help carrara-status ${k?.state === 'pending' ? 'bad' : ''}">Marked submitted. ${said} <button type="button" class="text-button" data-action="check-ashby">Check Ashby now</button></p>`;
+}
+
+/* The last steps, left to right: 1 the client's copy (Robot Chrome types it in, you submit),
+   2 Carrara's copy (a note, after you preview), 3 done. */
 function ashbyCard(c) {
   const on = state.config.carraraEnabled;
+  const s = finishSteps(c, on);
   const fillHelp = c.fictional
     ? 'This is a sample candidate, so there is no real Ashby form to fill. Add your own screen to try it.'
     : !/interview-briefings\//.test(c.briefingUrl || '')
       ? "This screen has no Ashby briefing link. First open this candidate's feedback form in Robot Chrome (click <b>Add Feedback</b> or <b>Edit</b> in Ashby), then click Fill. It types into the form that is open. It can't submit."
       : "Method: <b>Robot Chrome (Playwright)</b>, a second Chrome window you signed into with your own login. It types into the form and can't submit. Other methods are listed on Settings.";
-  return `<section class="card ashby-card"><div class="card-head"><h2>Into Ashby</h2><span class="eyebrow-house">03 · Review & save</span></div><div class="ashby-actions"><div><h3>Client's copy</h3><button data-action="fill" ${!c.writeup || c.fictional ? 'disabled' : ''} ${c.fictional ? 'title="Sample candidate: nothing to fill"' : ''}>Fill with Robot Chrome</button><p class="form-help">${fillHelp}</p>${fillResult(c.fillResult)}${c.status === 'Filled' ? '<button class="text-button" data-action="submitted">I submitted it</button>' : ''}${statusP('fill-message')}</div><div><h3>Carrara's copy</h3><span ${!on ? 'title="Turn on in Carrara Ashby tab"' : ''}><button data-action="preview" ${!on || !c.writeup ? 'disabled' : ''}>Save to Carrara Ashby</button></span><p class="form-help">${on ? 'Preview the candidate and note before sending.' : 'Turn on in Carrara Ashby tab'}</p>${carraraLine(c)}${c.savedToCarrara ? newTab(c.carraraUrl, '✓ Saved to Carrara ↗') : ''}${statusP('save-message')}</div></div></section>`;
+  const head = (n, title, ok) =>
+    `<h3 class="step-head ${ok ? 'ok' : ''}"><span class="step-n">${ok ? '✓' : n}</span>${title}</h3>`;
+  const client = `<div>${head(1, "Client's copy", s.client)}<button data-action="fill" ${!c.writeup || c.fictional ? 'disabled' : ''} ${c.fictional ? 'title="Sample candidate: nothing to fill"' : ''}>Fill with Robot Chrome</button><p class="form-help">${fillHelp}</p>${fillResult(c.fillResult)}${c.status === 'Filled' ? '<button class="text-button" data-action="submitted">I submitted it</button>' : ''}${ashbyCheckLine(c)}${statusP('fill-message')}</div>`;
+  const carrara = `<div>${head(2, "Carrara's copy", on && s.carrara)}<span ${!on ? 'title="Turn on in Carrara Ashby tab"' : ''}><button data-action="preview" ${!on || !c.writeup ? 'disabled' : ''}>Save to Carrara Ashby</button></span><p class="form-help">${on ? 'Preview the candidate and note before sending.' : 'Turn on in Carrara Ashby tab'}</p>${carraraLine(c)}${c.savedToCarrara ? newTab(c.carraraUrl, '✓ Saved to Carrara ↗') : ''}${statusP('save-message')}</div>`;
+  const done = `<div class="step-done ${s.done ? 'ok' : ''}">${head(3, 'Done', s.done)}<p class="form-help">${s.done ? 'This screen is finished.' : `Finish ${on ? 'both copies' : "the client's copy"} and this screen moves to Finished.`}</p></div>`;
+  return `<section class="card ashby-card"><div class="card-head"><h2>Into Ashby</h2><span class="eyebrow-house">03 · Review & save</span></div><div class="ashby-actions">${client}${carrara}${done}</div></section>`;
 }
 
 /* Screens that didn't happen: no-show or rescheduled. ("Not a screen" is taken off the list.) */
@@ -211,7 +242,7 @@ function rescheduleForm(c, label = 'Save new time') {
 /* A quiet row on every screen that could still be a no-show or move, plus a banner when the
    transcript suggests nobody turned up. */
 function outcomeRow(c) {
-  if (['Filled', 'In Ashby'].includes(c.status) || c.fictional) return '';
+  if (['Filled', 'In Ashby', 'Confirmed'].includes(c.status) || c.fictional) return '';
   const first = esc(c.firstName || c.name.split(' ')[0]);
   const suspect =
     c.noShowLikely || c.auto?.noShowSuspected
@@ -377,7 +408,7 @@ export const screenActions = {
         const result = await api('/api/writeup', { id: c.id, model: state.model });
         Object.assign(c, {
           writeup: result.text,
-          status: c.status === 'In Ashby' ? c.status : 'Drafted',
+          status: isSubmitted(c) ? c.status : 'Drafted',
         });
         justWritten.add(c.id);
         setTimeout(() => justWritten.delete(c.id), 6000);
@@ -402,17 +433,23 @@ export const screenActions = {
       const result = await api('/api/fill-ashby', { id: c.id });
       Object.assign(c, {
         fillResult: result,
-        status: c.status === 'In Ashby' ? c.status : 'Filled',
+        status: isSubmitted(c) ? c.status : 'Filled',
       });
       renderIfStillOn(c);
     },
   },
+  /* Your word first (Marked submitted), then one look at Ashby for your score. */
   submitted: {
     target: '#fill-message',
-    async run({ c }) {
+    async run({ c, target }) {
       await savePatch(c.id, { status: 'In Ashby' });
       render();
+      await confirmInAshby(c);
     },
+  },
+  'check-ashby': {
+    target: '#fill-message',
+    run: ({ c }) => confirmInAshby(c),
   },
   final: {
     target: '#draft-message',

@@ -703,6 +703,36 @@ await scenario(
     ok(bars.includes('/api/screen-check'), 'Today shows the "Is this a screen?" bar');
   },
 );
+await scenario(
+  'SUBMITTED: "I submitted it" marks it, and the Ashby check never confirms without seeing your score',
+  async () => {
+    const a = await must('/api/setup/candidate', {
+      client: 'January',
+      role: 'Senior Product Manager',
+      name: 'Sue Bmitted',
+      time: '10:00 AM',
+    });
+    let r = await post('/api/ashby-confirm', { id: a.id });
+    ok(
+      r.status === 400 && /Fill the form/.test(r.json?.error || ''),
+      'nothing to check before Fill',
+    );
+    // As if Fill had run (Fill itself is tested against a fake form in npm test).
+    const statePath = join(app, 'data/state.json');
+    const st = JSON.parse(await readFile(statePath, 'utf8'));
+    st[a.id] = { ...(st[a.id] || {}), writeup: '## Notes\nGood call.', status: 'Filled' };
+    await writeFile(statePath, JSON.stringify(st));
+    await must('/api/state/' + a.id, { status: 'In Ashby' });
+    eq((await day()).find(x => x.id === a.id).status, 'In Ashby', 'marked submitted');
+    r = await post('/api/state/' + a.id, { status: 'Confirmed' });
+    eq(r.status, 400, 'the browser can never set Confirmed');
+    // No Robot Chrome in the sandbox: the check must say it couldn't look, and change nothing.
+    const c = await must('/api/ashby-confirm', { id: a.id });
+    eq(c.status, 'In Ashby', 'still only marked');
+    eq(c.ashbyCheck?.state, 'unknown', 'it says it could not confirm');
+    ok(/connect|Robot Chrome/i.test(c.ashbyCheck?.why || ''), 'and why: ' + c.ashbyCheck?.why);
+  },
+);
 await scenario('settings: the doctor panel is wired into the Settings page', async () => {
   const panel = (await get('/settings.js')).text;
   ok(panel.includes('/api/setup/doctor'), 'the doctor panel should call the doctor');

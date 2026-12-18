@@ -1,7 +1,7 @@
 // The Today page: its state, the rail of screens, getting today's screens, the job details dialog,
 // saving drafts, and every click, key and form event on the page.
 import { $, api, message, esc, listItems } from './common.js';
-import { dayLabel, timeMinutes } from './metrics.js';
+import { dayLabel, timeMinutes, isSubmitted, finishSteps } from './metrics.js';
 import { flipbook, toggleChecklistItem } from './flipbook.js';
 import {
   writeup,
@@ -129,12 +129,22 @@ function navigate(nextPage = state.page, nextTab = state.tab) {
 }
 
 /* ───────── the rail: today's screens as cards, then "Coming up" and "Earlier" by day ───────── */
+const STATUS_LABEL = { 'In Ashby': 'Marked submitted', Confirmed: 'Confirmed ✓' };
 const statusBadge = c =>
-  `<span class="status ${c.status === 'In Ashby' ? 'done' : ['No show', 'Rescheduled', 'Not a screen'].includes(c.status) ? 'outcome' : ''}">${esc(c.status === 'In Ashby' ? 'Submitted' : c.status)}</span>`;
+  `<span class="status ${isSubmitted(c) ? 'done' : ['No show', 'Rescheduled', 'Not a screen'].includes(c.status) ? 'outcome' : ''}">${esc(STATUS_LABEL[c.status] || c.status)}</span>`;
+const finished = c => finishSteps(c, state.config.carraraEnabled).done;
+
+/* Client → Carrara → Done, on a card whose call has happened but isn't finished. */
+function steps(c) {
+  const s = finishSteps(c, state.config.carraraEnabled);
+  if (!s.started || s.done) return '';
+  const step = (ok, label) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${label}</span>`;
+  return `<div class="finish-steps">${step(s.client, 'Client')}${state.config.carraraEnabled ? step(s.carrara, 'Carrara') : ''}${step(false, 'Done')}</div>`;
+}
 
 function card(c, sel) {
   const b = brand(c.client);
-  return `<button class="screen ${c.id === sel ? 'selected' : ''}" ${brandAttrs(b)} data-select="${esc(c.id)}" aria-pressed="${c.id === sel}"><div class="screen-time">${esc(c.timeRange || c.time)}</div><div class="screen-person">${mark(b)}<strong>${esc(c.name)}</strong></div><div class="role">${esc(c.role)} · ${esc(c.client)}</div>${statusBadge(c)}${c.demo ? `<span class="demo-tag">${c.fictional ? 'Fictional' : 'Demo'}</span>` : ''}${c.savedToCarrara ? '<div class="saved">✓ Saved to Carrara</div>' : ''}</button>`;
+  return `<button class="screen ${c.id === sel ? 'selected' : ''}" ${brandAttrs(b)} data-select="${esc(c.id)}" aria-pressed="${c.id === sel}"><div class="screen-time">${esc(c.timeRange || c.time)}</div><div class="screen-person">${mark(b)}<strong>${esc(c.name)}</strong></div><div class="role">${esc(c.role)} · ${esc(c.client)}</div>${statusBadge(c)}${c.demo ? `<span class="demo-tag">${c.fictional ? 'Fictional' : 'Demo'}</span>` : ''}${steps(c)}</button>`;
 }
 
 function mini(c, sel) {
@@ -154,25 +164,42 @@ function dayGroups(dates, groups, kind, sel) {
     .join('');
 }
 
+/* Three piles: today's calls still to come (full cards), screens to process (the call happened but the
+   steps aren't done: full cards with what's left, any day), and finished ones (one line each, by day).
+   Later days fold under "Coming up". */
 function renderRail() {
   const rail = $('#rail-cards');
   if (!rail) return;
   const sel = candidate()?.id,
     today = state.day.date,
-    groups = {};
-  for (const c of state.day.candidates.slice().sort(byTime)) (groups[effDate(c)] ??= []).push(c);
-  const dates = Object.keys(groups).sort(),
-    future = dates.filter(d => d > today),
-    past = dates.filter(d => d < today).reverse();
+    sorted = state.day.candidates.slice().sort(byTime);
+  const done = sorted.filter(finished),
+    upcoming = sorted.filter(c => !finished(c) && effDate(c) > today),
+    toProcess = sorted
+      .filter(c => !finished(c) && effDate(c) <= today)
+      .filter(c => finishSteps(c, state.config.carraraEnabled).started || effDate(c) < today),
+    todayNext = sorted.filter(c => !finished(c) && effDate(c) === today && !toProcess.includes(c));
+  const byDay = list => {
+    const groups = {};
+    for (const c of list) (groups[effDate(c)] ??= []).push(c);
+    return groups;
+  };
+  const later = byDay(upcoming),
+    past = byDay(done);
+  const section = (title, html) => (html ? `<div class="rail-sub">${title}</div>${html}` : '');
   rail.innerHTML =
-    (groups[today]?.map(c => card(c, sel)).join('') ||
-      '<p class="rail-empty">Nothing on today. Enjoy the quiet.</p>') +
-    (future.length
-      ? '<div class="rail-sub">Coming up</div>' + dayGroups(future, groups, 'future', sel)
-      : '') +
-    (past.length
-      ? '<div class="rail-sub">Earlier</div>' + dayGroups(past, groups, 'past', sel)
-      : '');
+    (todayNext.map(c => card(c, sel)).join('') ||
+      `<p class="rail-empty">${toProcess.length || done.some(c => effDate(c) === today) ? 'No more calls today.' : 'Nothing on today. Enjoy the quiet.'}</p>`) +
+    section(
+      'To process',
+      toProcess
+        .slice()
+        .sort((a, b) => effDate(b).localeCompare(effDate(a)) || byTime(a, b))
+        .map(c => card(c, sel))
+        .join(''),
+    ) +
+    section('Coming up', dayGroups(Object.keys(later).sort(), later, 'future', sel)) +
+    section('Finished', dayGroups(Object.keys(past).sort().reverse(), past, 'past', sel));
 }
 
 /* ───────── "Get today's screens": read a client's Ashby Upcoming page through Robot Chrome ───────── */
